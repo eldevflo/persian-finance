@@ -1,0 +1,13 @@
+{
+  "app": {
+    "title": "مدیریت مالی",
+    "subtitle": "برنامه مالی شخصی"
+  },
+  "nav": {
+    "dashboard": "داشبورد",
+    "transactions": "تراکنش‌ها",
+    "categories": "دسته‌بندی‌ها",
+    "reports": "گزارش‌ها",
+    "settings": "تنظیمات"
+  }
+}
