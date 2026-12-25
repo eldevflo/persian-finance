@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import BottomNav from "./BottomNav";
+import AddTransactionSheet from "../features/transactions/AddTransactionSheet";
 
 interface AppShellProps {
   /** Called when the user taps the "+" add-transaction trigger. Task 16 will attach the sheet handler here. */
@@ -15,11 +17,13 @@ function PlusIcon() {
 }
 
 export default function AppShell({ onAddTransaction }: AppShellProps) {
+  const [sheetOpen, setSheetOpen] = useState(false);
+
   function handleAdd() {
+    setSheetOpen(true);
     if (onAddTransaction) {
       onAddTransaction();
     }
-    // Task 16 will wire the actual add-transaction sheet here.
   }
 
   return (
@@ -46,6 +50,12 @@ export default function AppShell({ onAddTransaction }: AppShellProps) {
 
       {/* Bottom navigation (mobile) */}
       <BottomNav />
+
+      {/* Add-transaction bottom sheet */}
+      <AddTransactionSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+      />
     </div>
   );
 }

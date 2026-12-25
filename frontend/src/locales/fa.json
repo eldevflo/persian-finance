@@ -10,6 +10,21 @@
     "reports": "گزارش‌ها",
     "settings": "تنظیمات"
   },
+  "addTransaction": {
+    "title": "تراکنش جدید",
+    "close": "بستن",
+    "kind_label": "نوع تراکنش",
+    "expense": "هزینه",
+    "income": "درآمد",
+    "amount_label": "مبلغ",
+    "category_label": "دسته‌بندی",
+    "date_label": "تاریخ",
+    "note_label": "یادداشت",
+    "note_placeholder": "توضیح اختیاری...",
+    "save": "ثبت تراکنش",
+    "saving": "در حال ثبت...",
+    "error_generic": "خطایی رخ داد. لطفاً دوباره تلاش کنید."
+  },
   "auth": {
     "login": {
       "title": "ورود",
