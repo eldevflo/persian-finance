@@ -56,6 +56,19 @@
     "error_delete": "خطا در حذف تراکنش.",
     "add": "تراکنش جدید"
   },
+  "insights": {
+    "title": "تحلیل",
+    "loading": "در حال بارگذاری...",
+    "empty": "هزینه‌ای در این بازه ثبت نشده.",
+    "breakdown_title": "هزینه‌ها بر اساس دسته‌بندی",
+    "range_label": "بازه زمانی",
+    "this_month": "این ماه",
+    "last_month": "ماه گذشته",
+    "custom_range": "بازه دلخواه",
+    "from_date": "از تاریخ",
+    "to_date": "تا تاریخ",
+    "apply": "اعمال"
+  },
   "auth": {
     "login": {
       "title": "ورود",
