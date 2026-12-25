@@ -2,24 +2,37 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
-  darkMode: "class",
+  // Drive dark mode via data-theme="dark" on <html> (set by ThemeProvider)
+  darkMode: ["selector", '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {
+        // Surface tokens
         background: "var(--color-background)",
         foreground: "var(--color-foreground)",
         muted: "var(--color-muted)",
-        accent: "var(--color-accent)",
         card: "var(--color-card)",
         border: "var(--color-border)",
+        // Semantic accent palette
+        accent: "var(--color-accent)",
+        positive: "var(--color-positive)",
+        negative: "var(--color-negative)",
+        "accent-blue": "var(--color-accent-blue)",
+        "accent-yellow": "var(--color-accent-yellow)",
+        "accent-pink": "var(--color-accent-pink)",
       },
       borderRadius: {
-        xl: "1rem",
-        "2xl": "1.5rem",
-        "3xl": "2rem",
+        xl: "var(--radius-xl, 1.5rem)",
+        "2xl": "var(--radius-2xl, 2rem)",
+        "3xl": "3rem",
+      },
+      boxShadow: {
+        sm: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
       },
       fontFamily: {
-        sans: ["Vazirmatn", "Segoe UI", "Tahoma", "sans-serif"],
+        sans: ["Vazirmatn Variable", "Vazirmatn", "Segoe UI", "Tahoma", "sans-serif"],
       },
     },
   },

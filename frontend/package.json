@@ -11,6 +11,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource-variable/vazirmatn": "^5.3.1",
     "dayjs": "^1.11.13",
     "dayjs-jalali": "^0.0.1",
     "framer-motion": "^11.15.0",

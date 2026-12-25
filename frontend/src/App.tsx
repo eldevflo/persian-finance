@@ -1,7 +1,6 @@
-import "./i18n";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import "./index.css";
+import "./i18n";
 
 function App() {
   const { t } = useTranslation();
