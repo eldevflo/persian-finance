@@ -1,0 +1,169 @@
+{
+  "app": {
+    "title": "مدیریت مالی",
+    "subtitle": "برنامه مالی شخصی"
+  },
+  "nav": {
+    "dashboard": "داشبورد",
+    "transactions": "تراکنش‌ها",
+    "categories": "دسته‌بندی‌ها",
+    "reports": "گزارش‌ها",
+    "settings": "تنظیمات"
+  },
+  "addTransaction": {
+    "title": "تراکنش جدید",
+    "close": "بستن",
+    "kind_label": "نوع تراکنش",
+    "expense": "هزینه",
+    "income": "درآمد",
+    "amount_label": "مبلغ",
+    "category_label": "دسته‌بندی",
+    "date_label": "تاریخ",
+    "note_label": "یادداشت",
+    "note_placeholder": "توضیح اختیاری...",
+    "save": "ثبت تراکنش",
+    "saving": "در حال ثبت...",
+    "error_generic": "خطایی رخ داد. لطفاً دوباره تلاش کنید.",
+    "edit_title": "ویرایش تراکنش",
+    "save_edit": "ذخیره تغییرات",
+    "saving_edit": "در حال ذخیره..."
+  },
+  "home": {
+    "income": "درآمد",
+    "expense": "هزینه",
+    "net": "خالص",
+    "spending_by_category": "هزینه‌ها بر اساس دسته‌بندی",
+    "monthly_trend": "روند ماهانه",
+    "recent_transactions": "تراکنش‌های اخیر",
+    "no_transactions": "هنوز تراکنشی ثبت نشده.",
+    "category_placeholder": "دسته‌بندی نشده",
+    "donut_empty": "هزینه‌ای در این بازه ثبت نشده.",
+    "trend_empty": "داده‌ای برای نمایش روند وجود ندارد."
+  },
+  "transactions": {
+    "title": "تراکنش‌ها",
+    "empty": "هیچ تراکنشی یافت نشد.",
+    "loading": "در حال بارگذاری...",
+    "load_more": "بارگذاری بیشتر",
+    "no_category": "دسته‌بندی نشده",
+    "filter_category": "دسته‌بندی",
+    "all_categories": "همه دسته‌ها",
+    "filter_from": "از تاریخ",
+    "filter_to": "تا تاریخ",
+    "edit": "ویرایش",
+    "delete": "حذف",
+    "edit_title": "ویرایش تراکنش",
+    "error_delete": "خطا در حذف تراکنش.",
+    "add": "تراکنش جدید"
+  },
+  "insights": {
+    "title": "تحلیل",
+    "loading": "در حال بارگذاری...",
+    "empty": "هزینه‌ای در این بازه ثبت نشده.",
+    "breakdown_title": "هزینه‌ها بر اساس دسته‌بندی",
+    "range_label": "بازه زمانی",
+    "this_month": "این ماه",
+    "last_month": "ماه گذشته",
+    "custom_range": "بازه دلخواه",
+    "from_date": "از تاریخ",
+    "to_date": "تا تاریخ",
+    "apply": "اعمال"
+  },
+  "settings": {
+    "title": "تنظیمات",
+    "currency": {
+      "title": "واحد پول",
+      "description": "واحد پول مورد استفاده برای نمایش مبالغ را انتخاب کنید.",
+      "current": "انتخاب فعلی"
+    },
+    "theme": {
+      "title": "پوسته",
+      "light": "روشن",
+      "dark": "تاریک",
+      "system": "سیستم"
+    },
+    "sound": {
+      "title": "صدا",
+      "enabled": "صدا روشن است",
+      "disabled": "صدا خاموش است"
+    },
+    "language": {
+      "title": "زبان",
+      "current": "زبان فعلی:",
+      "persian": "فارسی",
+      "note": "در حال حاضر فقط زبان فارسی پشتیبانی می‌شود."
+    },
+    "categories": {
+      "title": "مدیریت دسته‌بندی‌ها",
+      "add": "افزودن دسته‌بندی",
+      "add_title": "دسته‌بندی جدید",
+      "edit_title": "ویرایش دسته‌بندی",
+      "name_label": "نام",
+      "name_placeholder": "نام دسته‌بندی...",
+      "name_required": "نام دسته‌بندی الزامی است.",
+      "color_label": "رنگ",
+      "image_label": "آیکون",
+      "expense": "هزینه",
+      "income": "درآمد",
+      "save": "ذخیره",
+      "saving": "در حال ذخیره...",
+      "cancel": "انصراف",
+      "edit": "ویرایش",
+      "delete": "حذف",
+      "confirm_delete": "آیا از حذف این دسته‌بندی مطمئن هستید؟",
+      "error_save": "خطا در ذخیره دسته‌بندی.",
+      "loading": "در حال بارگذاری...",
+      "my_categories": "دسته‌بندی‌های من",
+      "system_categories": "دسته‌بندی‌های پیش‌فرض",
+      "system_badge": "پیش‌فرض",
+      "image_food": "غذا",
+      "image_transport": "حمل‌ونقل",
+      "image_health": "سلامت",
+      "image_shopping": "خرید",
+      "image_home": "خانه",
+      "image_education": "آموزش",
+      "image_entertainment": "سرگرمی",
+      "image_work": "کار",
+      "image_other": "سایر"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "ورود",
+      "identifier": "ایمیل یا شماره تلفن",
+      "password": "رمز عبور",
+      "submit": "ورود",
+      "loading": "در حال ورود...",
+      "otp_link": "ورود با کد یک‌بار مصرف",
+      "register_link": "ثبت‌نام کنید",
+      "register_prompt": "حساب ندارید؟",
+      "error_invalid": "ایمیل/تلفن یا رمز عبور اشتباه است.",
+      "error_generic": "خطایی رخ داد. لطفاً دوباره تلاش کنید."
+    },
+    "register": {
+      "title": "ثبت‌نام",
+      "email": "ایمیل (اختیاری)",
+      "phone": "شماره تلفن (اختیاری)",
+      "display_name": "نام نمایشی (اختیاری)",
+      "password": "رمز عبور",
+      "submit": "ثبت‌نام",
+      "loading": "در حال ثبت‌نام...",
+      "login_link": "وارد شوید",
+      "login_prompt": "حساب دارید؟",
+      "error_generic": "خطایی رخ داد. لطفاً دوباره تلاش کنید.",
+      "identifier_required": "ایمیل یا شماره تلفن را وارد کنید."
+    },
+    "otp": {
+      "title": "ورود با کد",
+      "phone": "شماره تلفن",
+      "request_btn": "دریافت کد",
+      "requesting": "در حال ارسال...",
+      "code": "کد تایید",
+      "verify_btn": "تایید",
+      "verifying": "در حال تایید...",
+      "login_link": "ورود با رمز عبور",
+      "sent_hint": "کد به شماره تلفن شما ارسال شد.",
+      "error_generic": "خطایی رخ داد. لطفاً دوباره تلاش کنید."
+    }
+  }
+}

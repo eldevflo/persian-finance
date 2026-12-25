@@ -1,0 +1,52 @@
+/* Design tokens — light and dark */
+
+:root {
+  /* ── Surfaces ─────────────────────────────── */
+  --color-background: #F7F7F9;
+  --color-foreground: #1A1A1E;
+  --color-muted: #8B8B99;
+  --color-card: #FFFFFF;
+  --color-border: #E4E4EE;
+
+  /* ── Semantic accent palette ─────────────── */
+  --color-positive: #34C77A;   /* income / green */
+  --color-negative: #FF6B6B;   /* expense / coral-red */
+  --color-accent: #A78BFA;     /* primary accent / lilac */
+  --color-accent-blue: #60A5FA; /* sky blue */
+  --color-accent-yellow: #FCD34D; /* soft yellow */
+  --color-accent-pink: #F9A8D4; /* pink */
+
+  /* ── Radius tokens ─────────────────────── */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+
+  /* ── Shadow tokens ─────────────────────── */
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  --shadow-md: 0 4px 16px 0 rgb(0 0 0 / 0.08), 0 2px 4px -1px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 8px 32px 0 rgb(0 0 0 / 0.10), 0 4px 8px -2px rgb(0 0 0 / 0.06);
+}
+
+[data-theme="dark"] {
+  /* ── Surfaces ─────────────────────────────── */
+  --color-background: #121214;
+  --color-foreground: #F0F0F5;
+  --color-muted: #9999AA;
+  --color-card: #1E1E24;
+  --color-border: #2E2E3A;
+
+  /* ── Semantic accent palette (more saturated for dark legibility) */
+  --color-positive: #4ADE80;   /* income / green */
+  --color-negative: #FF8080;   /* expense / coral-red */
+  --color-accent: #C4B5FD;     /* primary accent / lilac */
+  --color-accent-blue: #93C5FD; /* sky blue */
+  --color-accent-yellow: #FDE68A; /* soft yellow */
+  --color-accent-pink: #FBCFE8; /* pink */
+
+  /* ── Shadows (darker environments need more contrast) */
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.30), 0 1px 2px -1px rgb(0 0 0 / 0.20);
+  --shadow-md: 0 4px 16px 0 rgb(0 0 0 / 0.40), 0 2px 4px -1px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 8px 32px 0 rgb(0 0 0 / 0.50), 0 4px 8px -2px rgb(0 0 0 / 0.30);
+}
