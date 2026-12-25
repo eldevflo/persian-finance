@@ -13,10 +13,10 @@
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.3.1",
     "dayjs": "^1.11.13",
-    "dayjs-jalali": "^0.0.1",
     "framer-motion": "^11.15.0",
     "howler": "^2.2.4",
     "i18next": "^24.2.0",
+    "jalaali-js": "^2.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-i18next": "^15.4.0",

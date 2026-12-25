@@ -8,14 +8,12 @@
  * - formatJalaliMonth returns a human label: Persian month name + Persian year
  *   (e.g. "دی ۱۴۰۵"). Month names are the standard 12 Jalali month names.
  *
- * Uses jalaali-js directly (bundled as a dependency of dayjs-jalali).
- * dayjs-jalali v0.0.1 has a runtime bug (padStart called on utils object),
- * so we call jalaali-js's toJalaali directly.
+ * Uses jalaali-js directly (a direct dependency in package.json).
+ * dayjs-jalali v0.0.1 had a runtime bug (padStart called on utils object)
+ * and has been removed; jalaali-js is now a direct, first-class dependency.
  */
 
-// jalaali-js is a dependency of dayjs-jalali and is available in node_modules.
-// @ts-ignore — no type declarations for jalaali-js
-import jalaali from "jalaali-js";
+import { toJalaali as jalaaliConvert } from "jalaali-js";
 
 const JALALI_MONTH_NAMES: readonly string[] = [
   "فروردین",  // 1
@@ -60,11 +58,7 @@ function parseISO(iso: string): { year: number; month: number; day: number } {
  */
 export function toJalali(iso: string): string {
   const { year, month, day } = parseISO(iso);
-  const { jy, jm, jd } = jalaali.toJalaali(year, month, day) as {
-    jy: number;
-    jm: number;
-    jd: number;
-  };
+  const { jy, jm, jd } = jalaaliConvert(year, month, day);
 
   const persianYear = toPersianDigits(String(jy));
   const persianMonth = pd2(jm);
@@ -80,10 +74,7 @@ export function toJalali(iso: string): string {
  */
 export function jalaliMonthKey(iso: string): string {
   const { year, month, day } = parseISO(iso);
-  const { jy, jm } = jalaali.toJalaali(year, month, day) as {
-    jy: number;
-    jm: number;
-  };
+  const { jy, jm } = jalaaliConvert(year, month, day);
   return `${jy}-${jm}`;
 }
 
