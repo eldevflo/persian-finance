@@ -40,3 +40,12 @@ class UserOut(BaseModel):
 
 class RefreshIn(BaseModel):
     refresh_token: str
+
+
+class OtpRequestIn(BaseModel):
+    phone: str
+
+
+class OtpVerifyIn(BaseModel):
+    phone: str
+    code: str
