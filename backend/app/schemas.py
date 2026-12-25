@@ -130,3 +130,40 @@ class TransactionOut(BaseModel):
 class TransactionListOut(BaseModel):
     items: list[TransactionOut]
     total: int
+
+
+# ---------------------------------------------------------------------------
+# Summary schemas
+# ---------------------------------------------------------------------------
+
+
+class CategorySummaryItem(BaseModel):
+    """Expense total for a single category (or the null-category placeholder)."""
+
+    category_id: int | None
+    name: str
+    image_key: str
+    color_key: str
+    amount: int
+
+    model_config = {"from_attributes": True}
+
+
+class DaySummaryItem(BaseModel):
+    """Income and expense totals for a single calendar day."""
+
+    day: datetime.date
+    income: int
+    expense: int
+
+    model_config = {"from_attributes": True}
+
+
+class SummaryOut(BaseModel):
+    income: int
+    expense: int
+    net: int
+    by_category: list[CategorySummaryItem]
+    by_day: list[DaySummaryItem]
+
+    model_config = {"from_attributes": True}
