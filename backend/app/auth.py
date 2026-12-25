@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import User
-from app.schemas import LoginIn, RegisterIn, TokenPair
+from app.schemas import LoginIn, RefreshIn, RegisterIn, TokenPair
 from app.security import (
     create_access_token,
     create_refresh_token,
@@ -61,17 +61,6 @@ def login(body: LoginIn, db: Session = Depends(get_db)) -> TokenPair:
             detail="Invalid credentials.",
         )
     return _make_pair(user.id)
-
-
-class _RefreshIn:
-    """Simple holder; using plain BaseModel to avoid import cycle."""
-
-
-from pydantic import BaseModel as _BaseModel  # noqa: E402 (placed after router for clarity)
-
-
-class RefreshIn(_BaseModel):
-    refresh_token: str
 
 
 @router.post("/refresh", response_model=TokenPair, status_code=status.HTTP_200_OK)

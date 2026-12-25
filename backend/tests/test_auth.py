@@ -3,6 +3,41 @@ import pytest
 
 
 # ---------------------------------------------------------------------------
+# Test-isolation proof
+# ---------------------------------------------------------------------------
+
+# Both tests register the SAME email address and both expect 201.
+# If the outer-transaction rollback works correctly, test B never sees test A's
+# committed row, so there is no duplicate and the second registration succeeds.
+# If isolation is broken (rows leak), test B gets 409 and fails.
+
+ISOLATION_EMAIL = "isolation-canary@example.com"
+
+
+def test_isolation_canary_a(client):
+    """First registration of the canary email — must succeed (201)."""
+    resp = client.post("/auth/register", json={
+        "email": ISOLATION_EMAIL,
+        "password": "IsolationPass1",
+    })
+    assert resp.status_code == 201, f"Expected 201, got {resp.status_code}: {resp.json()}"
+
+
+def test_isolation_canary_b(client):
+    """Second (independent) registration of the same canary email — must also
+    succeed with 201, proving the row from test_isolation_canary_a was rolled
+    back and is not visible to this test."""
+    resp = client.post("/auth/register", json={
+        "email": ISOLATION_EMAIL,
+        "password": "IsolationPass2",
+    })
+    assert resp.status_code == 201, (
+        f"Expected 201 (row from previous test should be gone), "
+        f"got {resp.status_code}: {resp.json()}"
+    )
+
+
+# ---------------------------------------------------------------------------
 # Register
 # ---------------------------------------------------------------------------
 

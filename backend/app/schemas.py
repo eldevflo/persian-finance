@@ -36,3 +36,7 @@ class UserOut(BaseModel):
     theme: str
 
     model_config = {"from_attributes": True}
+
+
+class RefreshIn(BaseModel):
+    refresh_token: str
