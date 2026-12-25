@@ -1,6 +1,11 @@
 """Pydantic v2 schemas for the Persian Finance API."""
 
+from typing import Literal
+
 from pydantic import BaseModel, model_validator
+
+_ALLOWED_CURRENCIES = {"IRR", "TOMAN", "CAD", "USD"}
+_ALLOWED_THEMES = {"light", "dark", "system"}
 
 
 class RegisterIn(BaseModel):
@@ -49,3 +54,9 @@ class OtpRequestIn(BaseModel):
 class OtpVerifyIn(BaseModel):
     phone: str
     code: str
+
+
+class MeUpdate(BaseModel):
+    display_name: str | None = None
+    currency: Literal["IRR", "TOMAN", "CAD", "USD"] | None = None
+    theme: Literal["light", "dark", "system"] | None = None
