@@ -37,6 +37,22 @@
     "donut_empty": "هزینه‌ای در این بازه ثبت نشده.",
     "trend_empty": "داده‌ای برای نمایش روند وجود ندارد."
   },
+  "transactions": {
+    "title": "تراکنش‌ها",
+    "empty": "هیچ تراکنشی یافت نشد.",
+    "loading": "در حال بارگذاری...",
+    "load_more": "بارگذاری بیشتر",
+    "no_category": "دسته‌بندی نشده",
+    "filter_category": "دسته‌بندی",
+    "all_categories": "همه دسته‌ها",
+    "filter_from": "از تاریخ",
+    "filter_to": "تا تاریخ",
+    "edit": "ویرایش",
+    "delete": "حذف",
+    "edit_title": "ویرایش تراکنش",
+    "error_delete": "خطا در حذف تراکنش.",
+    "add": "تراکنش جدید"
+  },
   "auth": {
     "login": {
       "title": "ورود",
