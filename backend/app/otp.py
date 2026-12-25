@@ -1,8 +1,7 @@
 """OTP utilities: SmsSender protocol, ConsoleSmsSender, and code generation."""
 
 import hashlib
-import random
-import string
+import secrets
 from typing import Protocol
 
 
@@ -27,7 +26,7 @@ def get_sms_sender() -> SmsSender:
 
 def generate_otp_code() -> str:
     """Generate a random 6-digit OTP code."""
-    return "".join(random.choices(string.digits, k=6))
+    return f"{secrets.randbelow(1_000_000):06d}"
 
 
 def hash_otp_code(code: str) -> str:
