@@ -55,7 +55,7 @@ describe("AuthProvider", () => {
       token_type: "bearer",
     };
     const fakeUser = {
-      id: "user-1",
+      id: 1,
       email: "user@test.com",
       phone: null,
       display_name: "Test User",

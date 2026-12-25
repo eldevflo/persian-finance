@@ -44,7 +44,7 @@ export interface OtpRequestResponse {
 export type Theme = "light" | "dark" | "system";
 
 export interface UserOut {
-  id: string;
+  id: number;
   email: string | null;
   phone: string | null;
   display_name: string | null;
@@ -63,8 +63,8 @@ export interface PatchMeBody {
 export type CategoryKind = "income" | "expense";
 
 export interface CategoryOut {
-  id: string;
-  user_id: string;
+  id: number;
+  user_id: number | null;
   name: string;
   image_key: string;
   color_key: string;
@@ -88,11 +88,11 @@ export interface UpdateCategoryBody {
 // ─── Transactions ──────────────────────────────────────────────────────────
 
 export interface TransactionOut {
-  id: string;
-  user_id: string;
+  id: number;
+  user_id: number;
   type: CategoryKind;
   amount: number; // positive integer (minor units)
-  category_id: string | null;
+  category_id: number | null;
   occurred_on: string; // ISO date string YYYY-MM-DD
   note: string | null;
   created_at: string; // ISO datetime string
@@ -102,7 +102,7 @@ export interface CreateTransactionBody {
   type: CategoryKind;
   amount: number;
   occurred_on: string;
-  category_id?: string;
+  category_id?: number | null;
   note?: string;
 }
 
@@ -110,14 +110,14 @@ export interface UpdateTransactionBody {
   type?: CategoryKind;
   amount?: number;
   occurred_on?: string;
-  category_id?: string;
+  category_id?: number | null;
   note?: string;
 }
 
 export interface ListTransactionsQuery {
   from?: string;
   to?: string;
-  category_id?: string;
+  category_id?: number;
   type?: CategoryKind;
   limit?: number;
   offset?: number;
@@ -131,7 +131,7 @@ export interface ListTransactionsResponse {
 // ─── Summary ───────────────────────────────────────────────────────────────
 
 export interface SummaryByCategory {
-  category_id: string;
+  category_id: number | null;
   name: string;
   image_key: string;
   color_key: string;

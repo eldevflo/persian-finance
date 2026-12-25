@@ -35,7 +35,7 @@ export default function AddTransactionSheet({
 
   const [kind, setKind] = useState<CategoryKind>("expense");
   const [amountStr, setAmountStr] = useState("");
-  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [categoryId, setCategoryId] = useState<number | null>(null);
   const [dateISO, setDateISO] = useState(todayISO());
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);

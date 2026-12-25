@@ -34,7 +34,7 @@ export function listTransactions(
 
 /** Update an existing transaction by id. */
 export function updateTransaction(
-  id: string,
+  id: number,
   body: UpdateTransactionBody
 ): Promise<TransactionOut> {
   return apiClient<TransactionOut>(`/transactions/${id}`, {
@@ -44,7 +44,7 @@ export function updateTransaction(
 }
 
 /** Delete a transaction by id. The backend returns 204 (no body). */
-export function deleteTransaction(id: string): Promise<void> {
+export function deleteTransaction(id: number): Promise<void> {
   return apiClient<void>(`/transactions/${id}`, {
     method: "DELETE",
   });

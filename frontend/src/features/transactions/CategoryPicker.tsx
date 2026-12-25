@@ -35,8 +35,8 @@ const COLOR_KEY_CLASS: Record<string, string> = {
 interface CategoryPickerProps {
   categories: CategoryOut[];
   kind: CategoryKind;
-  selectedId: string | null;
-  onSelect: (categoryId: string) => void;
+  selectedId: number | null;
+  onSelect: (categoryId: number) => void;
 }
 
 export default function CategoryPicker({

@@ -16,7 +16,7 @@ vi.mock("framer-motion", () => ({
 vi.mock("../../auth/useAuth", () => ({
   useAuth: () => ({
     user: {
-      id: "u1",
+      id: 1,
       email: "test@test.com",
       phone: null,
       display_name: "Test",
@@ -55,8 +55,8 @@ vi.mock("../../api/categories", () => ({
 import AddTransactionSheet from "./AddTransactionSheet";
 
 const MOCK_CATEGORIES = [
-  { id: "cat-1", user_id: "u1", name: "غذا", image_key: "food", color_key: "green", kind: "expense" as const },
-  { id: "cat-2", user_id: "u1", name: "حقوق", image_key: "salary", color_key: "blue", kind: "income" as const },
+  { id: 1, user_id: 1, name: "غذا", image_key: "food", color_key: "green", kind: "expense" as const },
+  { id: 2, user_id: 1, name: "حقوق", image_key: "salary", color_key: "blue", kind: "income" as const },
 ];
 
 describe("AddTransactionSheet", () => {
@@ -64,11 +64,11 @@ describe("AddTransactionSheet", () => {
     vi.clearAllMocks();
     mockListCategories.mockResolvedValue(MOCK_CATEGORIES);
     mockCreateTransaction.mockResolvedValue({
-      id: "txn-1",
-      user_id: "u1",
+      id: 1,
+      user_id: 1,
       type: "expense",
       amount: 1250,
-      category_id: "cat-1",
+      category_id: 1,
       occurred_on: "2026-12-25",
       note: null,
       created_at: "2026-12-25T00:00:00Z",
@@ -94,9 +94,9 @@ describe("AddTransactionSheet", () => {
 
     // The default toggle is "expense" — pick the expense category "غذا"
     await waitFor(() => {
-      expect(screen.getByTestId("category-cat-1")).toBeInTheDocument();
+      expect(screen.getByTestId("category-1")).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByTestId("category-cat-1"));
+    fireEvent.click(screen.getByTestId("category-1"));
 
     // Click save
     const saveBtn = screen.getByTestId("save-btn");
@@ -106,7 +106,7 @@ describe("AddTransactionSheet", () => {
       expect(mockCreateTransaction).toHaveBeenCalledWith(
         expect.objectContaining({
           amount: 1250,
-          category_id: "cat-1",
+          category_id: 1,
           type: "expense",
         })
       );

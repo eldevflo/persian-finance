@@ -16,7 +16,7 @@ export function createCategory(body: CreateCategoryBody): Promise<CategoryOut> {
 
 /** Update an existing category by id. */
 export function updateCategory(
-  id: string,
+  id: number,
   body: UpdateCategoryBody
 ): Promise<CategoryOut> {
   return apiClient<CategoryOut>(`/categories/${id}`, {
@@ -26,7 +26,7 @@ export function updateCategory(
 }
 
 /** Delete a category by id. The backend returns 204 (no body). */
-export function deleteCategory(id: string): Promise<void> {
+export function deleteCategory(id: number): Promise<void> {
   return apiClient<void>(`/categories/${id}`, {
     method: "DELETE",
   });
