@@ -1,10 +1,12 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app import models as _models  # noqa: F401 — registers models on Base.metadata
 from app.auth import router as auth_router
 from app.categories import router as categories_router
+from app.config import settings
 from app.db import SessionLocal
 from app.seed import seed_default_categories
 from app.summary import router as summary_router
@@ -24,6 +26,14 @@ async def lifespan(app: FastAPI):  # noqa: ANN001
 
 
 app = FastAPI(title="Persian Finance API", version="0.1.0", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(auth_router)
 app.include_router(users_router)

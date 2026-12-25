@@ -9,6 +9,10 @@ class Settings(BaseSettings):
     jwt_access_ttl_min: int = 15
     jwt_refresh_ttl_days: int = 30
     otp_ttl_min: int = 5
+    # Allowed CORS origins for the browser frontend.
+    # Override via env var as a JSON array: CORS_ORIGINS='["https://app.example.com"]'
+    # or as a comma-separated string: CORS_ORIGINS="https://app.example.com,https://www.example.com"
+    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
 
 settings = Settings()
