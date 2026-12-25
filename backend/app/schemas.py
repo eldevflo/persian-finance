@@ -1,8 +1,9 @@
 """Pydantic v2 schemas for the Persian Finance API."""
 
+import datetime
 from typing import Literal
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 _ALLOWED_CURRENCIES = {"IRR", "TOMAN", "CAD", "USD"}
 _ALLOWED_THEMES = {"light", "dark", "system"}
@@ -90,3 +91,42 @@ class CategoryUpdate(BaseModel):
     image_key: str | None = None
     color_key: str | None = None
     kind: Literal["income", "expense"] | None = None
+
+
+# ---------------------------------------------------------------------------
+# Transaction schemas
+# ---------------------------------------------------------------------------
+
+
+class TransactionIn(BaseModel):
+    type: Literal["income", "expense"]
+    amount: int = Field(..., gt=0, description="Positive integer in the currency's minor unit")
+    category_id: int | None = None
+    occurred_on: datetime.date
+    note: str | None = None
+
+
+class TransactionUpdate(BaseModel):
+    type: Literal["income", "expense"] | None = None
+    amount: int | None = Field(default=None, gt=0)
+    category_id: int | None = None
+    occurred_on: datetime.date | None = None
+    note: str | None = None
+
+
+class TransactionOut(BaseModel):
+    id: int
+    user_id: int
+    type: str
+    amount: int
+    category_id: int | None
+    occurred_on: datetime.date
+    note: str | None
+    created_at: datetime.datetime
+
+    model_config = {"from_attributes": True}
+
+
+class TransactionListOut(BaseModel):
+    items: list[TransactionOut]
+    total: int

@@ -7,6 +7,7 @@ from app.auth import router as auth_router
 from app.categories import router as categories_router
 from app.db import SessionLocal
 from app.seed import seed_default_categories
+from app.transactions import router as transactions_router
 from app.users import router as users_router
 
 
@@ -26,6 +27,7 @@ app = FastAPI(title="Persian Finance API", version="0.1.0", lifespan=lifespan)
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(categories_router)
+app.include_router(transactions_router)
 
 
 @app.get("/health")
