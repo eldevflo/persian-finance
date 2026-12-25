@@ -8,6 +8,8 @@ import { toMinor, fromMinor } from "../../lib/currency";
 import { toJalali } from "../../lib/dates";
 import type { CategoryKind, TransactionOut } from "../../api/types";
 import CategoryPicker from "./CategoryPicker";
+import { getMotionPreset, prefersReducedMotion } from "../../motion/presets";
+import { useSound } from "../../sound/useSound";
 
 interface AddTransactionSheetProps {
   open: boolean;
@@ -39,6 +41,9 @@ export default function AddTransactionSheet({
   const { t } = useTranslation();
   const { user } = useAuth();
   const { categories, loading: catsLoading } = useCategories();
+  const { play } = useSound();
+  const reduced = prefersReducedMotion();
+  const sheetPreset = getMotionPreset("sheetPresent", reduced);
 
   const isEditMode = Boolean(transaction);
 
@@ -90,6 +95,7 @@ export default function AddTransactionSheet({
   function handleKindChange(newKind: CategoryKind) {
     setKind(newKind);
     setCategoryId(null); // reset selection when switching type
+    play("toggle");
   }
 
   async function handleSave() {
@@ -114,6 +120,7 @@ export default function AddTransactionSheet({
       } else {
         txn = await createTransaction(body);
       }
+      play("success");
       onCreated?.(txn);
       handleClose();
     } catch (err: unknown) {
@@ -172,10 +179,10 @@ export default function AddTransactionSheet({
             aria-label={title}
             dir="rtl"
             lang="fa"
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", stiffness: 350, damping: 35 }}
+            initial={sheetPreset.initial}
+            animate={sheetPreset.animate}
+            exit={reduced ? { opacity: 0 } : { y: "100%" }}
+            transition={sheetPreset.transition}
             className="fixed bottom-0 inset-x-0 z-50 bg-card rounded-t-3xl shadow-lg max-h-[90vh] overflow-y-auto"
           >
             {/* Handle bar */}

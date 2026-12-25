@@ -1,4 +1,6 @@
 import { NavLink } from "react-router-dom";
+import { motion } from "framer-motion";
+import { getMotionPreset, prefersReducedMotion } from "../motion/presets";
 
 interface NavItem {
   to: string;
@@ -51,6 +53,9 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export default function BottomNav() {
+  const reduced = prefersReducedMotion();
+  const tabPreset = getMotionPreset("tabTransition", reduced);
+
   return (
     <nav
       dir="rtl"
@@ -70,8 +75,27 @@ export default function BottomNav() {
                 ].join(" ")
               }
             >
-              {item.icon}
-              <span>{item.label}</span>
+              {({ isActive }) => (
+                <>
+                  {isActive ? (
+                    <motion.span
+                      key={`active-${item.to}`}
+                      initial={tabPreset.initial}
+                      animate={tabPreset.animate}
+                      transition={tabPreset.transition}
+                      className="flex flex-col items-center gap-0.5"
+                    >
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </motion.span>
+                  ) : (
+                    <>
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </>
+                  )}
+                </>
+              )}
             </NavLink>
           </li>
         ))}
