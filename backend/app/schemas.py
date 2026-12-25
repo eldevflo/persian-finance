@@ -60,3 +60,33 @@ class MeUpdate(BaseModel):
     display_name: str | None = None
     currency: Literal["IRR", "TOMAN", "CAD", "USD"] | None = None
     theme: Literal["light", "dark", "system"] | None = None
+
+
+# ---------------------------------------------------------------------------
+# Category schemas
+# ---------------------------------------------------------------------------
+
+
+class CategoryOut(BaseModel):
+    id: int
+    user_id: int | None
+    name: str
+    image_key: str
+    color_key: str
+    kind: str
+
+    model_config = {"from_attributes": True}
+
+
+class CategoryCreate(BaseModel):
+    name: str
+    image_key: str
+    color_key: str
+    kind: Literal["income", "expense"]
+
+
+class CategoryUpdate(BaseModel):
+    name: str | None = None
+    image_key: str | None = None
+    color_key: str | None = None
+    kind: Literal["income", "expense"] | None = None

@@ -1,13 +1,31 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app import models as _models  # noqa: F401 — registers models on Base.metadata
 from app.auth import router as auth_router
+from app.categories import router as categories_router
+from app.db import SessionLocal
+from app.seed import seed_default_categories
 from app.users import router as users_router
 
-app = FastAPI(title="Persian Finance API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):  # noqa: ANN001
+    """Seed system-level categories on startup."""
+    db = SessionLocal()
+    try:
+        seed_default_categories(db)
+    finally:
+        db.close()
+    yield
+
+
+app = FastAPI(title="Persian Finance API", version="0.1.0", lifespan=lifespan)
 
 app.include_router(auth_router)
 app.include_router(users_router)
+app.include_router(categories_router)
 
 
 @app.get("/health")
