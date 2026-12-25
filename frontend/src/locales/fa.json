@@ -25,6 +25,18 @@
     "saving": "در حال ثبت...",
     "error_generic": "خطایی رخ داد. لطفاً دوباره تلاش کنید."
   },
+  "home": {
+    "income": "درآمد",
+    "expense": "هزینه",
+    "net": "خالص",
+    "spending_by_category": "هزینه‌ها بر اساس دسته‌بندی",
+    "monthly_trend": "روند ماهانه",
+    "recent_transactions": "تراکنش‌های اخیر",
+    "no_transactions": "هنوز تراکنشی ثبت نشده.",
+    "category_placeholder": "دسته‌بندی نشده",
+    "donut_empty": "هزینه‌ای در این بازه ثبت نشده.",
+    "trend_empty": "داده‌ای برای نمایش روند وجود ندارد."
+  },
   "auth": {
     "login": {
       "title": "ورود",

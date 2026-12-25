@@ -55,6 +55,9 @@ export default function AppShell({ onAddTransaction }: AppShellProps) {
       <AddTransactionSheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
+        onCreated={() => {
+          window.dispatchEvent(new Event("transaction-created"));
+        }}
       />
     </div>
   );
