@@ -12,6 +12,10 @@ export interface AuthContextValue {
   requestOtp: (body: OtpRequestBody) => Promise<OtpRequestResponse>;
   verifyOtp: (body: { phone: string; code: string }) => Promise<void>;
   logout: () => void;
+  /** Update the in-memory user (e.g. after patchMe). */
+  setUser: (user: UserOut) => void;
+  /** Re-fetch /me and update the in-memory user. */
+  refreshUser: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -65,11 +69,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   }
 
+  async function refreshUser(): Promise<void> {
+    const me = await authApi.getMe();
+    setUser(me);
+  }
+
   const isAuthenticated = user !== null || tokenStore.getAccessToken() !== null;
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, isAuthenticated, login, register, requestOtp, verifyOtp, logout }}
+      value={{ user, loading, isAuthenticated, login, register, requestOtp, verifyOtp, logout, setUser, refreshUser }}
     >
       {children}
     </AuthContext.Provider>
@@ -82,3 +91,4 @@ export function useAuthContext(): AuthContextValue {
   if (!ctx) throw new Error("useAuth must be used within AuthProvider");
   return ctx;
 }
+

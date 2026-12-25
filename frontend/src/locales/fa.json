@@ -69,6 +69,64 @@
     "to_date": "تا تاریخ",
     "apply": "اعمال"
   },
+  "settings": {
+    "title": "تنظیمات",
+    "currency": {
+      "title": "واحد پول",
+      "description": "واحد پول مورد استفاده برای نمایش مبالغ را انتخاب کنید.",
+      "current": "انتخاب فعلی"
+    },
+    "theme": {
+      "title": "پوسته",
+      "light": "روشن",
+      "dark": "تاریک",
+      "system": "سیستم"
+    },
+    "sound": {
+      "title": "صدا",
+      "enabled": "صدا روشن است",
+      "disabled": "صدا خاموش است"
+    },
+    "language": {
+      "title": "زبان",
+      "current": "زبان فعلی:",
+      "persian": "فارسی",
+      "note": "در حال حاضر فقط زبان فارسی پشتیبانی می‌شود."
+    },
+    "categories": {
+      "title": "مدیریت دسته‌بندی‌ها",
+      "add": "افزودن دسته‌بندی",
+      "add_title": "دسته‌بندی جدید",
+      "edit_title": "ویرایش دسته‌بندی",
+      "name_label": "نام",
+      "name_placeholder": "نام دسته‌بندی...",
+      "name_required": "نام دسته‌بندی الزامی است.",
+      "color_label": "رنگ",
+      "image_label": "آیکون",
+      "expense": "هزینه",
+      "income": "درآمد",
+      "save": "ذخیره",
+      "saving": "در حال ذخیره...",
+      "cancel": "انصراف",
+      "edit": "ویرایش",
+      "delete": "حذف",
+      "confirm_delete": "آیا از حذف این دسته‌بندی مطمئن هستید؟",
+      "error_save": "خطا در ذخیره دسته‌بندی.",
+      "loading": "در حال بارگذاری...",
+      "my_categories": "دسته‌بندی‌های من",
+      "system_categories": "دسته‌بندی‌های پیش‌فرض",
+      "system_badge": "پیش‌فرض",
+      "image_food": "غذا",
+      "image_transport": "حمل‌ونقل",
+      "image_health": "سلامت",
+      "image_shopping": "خرید",
+      "image_home": "خانه",
+      "image_education": "آموزش",
+      "image_entertainment": "سرگرمی",
+      "image_work": "کار",
+      "image_other": "سایر"
+    }
+  },
   "auth": {
     "login": {
       "title": "ورود",
