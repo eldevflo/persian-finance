@@ -98,7 +98,7 @@ export default function Login() {
         </form>
 
         <div className="flex flex-col gap-2 text-center text-sm text-muted">
-          <Link to="/otp-login" className="text-accent hover:underline">
+          <Link to="/otp" className="text-accent hover:underline">
             {t("auth.login.otp_link")}
           </Link>
           <span>
