@@ -178,16 +178,9 @@ export default function Transactions() {
       <AddTransactionSheet
         open={sheetOpen}
         onClose={handleSheetClose}
+        transaction={editTxn}
         onCreated={handleCreated}
       />
-
-      {/* Edit notice — AddTransactionSheet currently only supports create;
-          edit mode (pre-filling) is noted as a future enhancement */}
-      {editTxn && sheetOpen && (
-        <div className="sr-only" aria-live="polite">
-          {/* EditTxn id: {editTxn.id} — sheet opened in create mode; edit pre-fill is a future enhancement */}
-        </div>
-      )}
     </div>
   );
 }

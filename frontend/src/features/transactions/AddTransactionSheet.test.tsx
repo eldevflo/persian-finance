@@ -42,10 +42,12 @@ vi.mock("react-i18next", () => ({
 
 // ── Mock API modules ──
 const mockCreateTransaction = vi.fn();
+const mockUpdateTransaction = vi.fn();
 const mockListCategories = vi.fn();
 
 vi.mock("../../api/transactions", () => ({
   createTransaction: (...args: unknown[]) => mockCreateTransaction(...args),
+  updateTransaction: (...args: unknown[]) => mockUpdateTransaction(...args),
 }));
 
 vi.mock("../../api/categories", () => ({
@@ -138,5 +140,74 @@ describe("AddTransactionSheet", () => {
     // Clicking disabled button should NOT call API
     fireEvent.click(saveBtn);
     expect(mockCreateTransaction).not.toHaveBeenCalled();
+  });
+
+  it("edit_mode_prefills_and_calls_update", async () => {
+    const onClose = vi.fn();
+    const onCreated = vi.fn();
+
+    const existingTxn = {
+      id: 42,
+      user_id: 1,
+      type: "expense" as const,
+      amount: 1250, // USD → 12.5 major units
+      category_id: 1,
+      occurred_on: "2026-12-20",
+      note: "lunch",
+      created_at: "2026-12-20T10:00:00Z",
+    };
+
+    const updatedTxn = { ...existingTxn, amount: 2000, note: "dinner" };
+    mockUpdateTransaction.mockResolvedValue(updatedTxn);
+
+    render(
+      <AddTransactionSheet
+        open={true}
+        onClose={onClose}
+        transaction={existingTxn}
+        onCreated={onCreated}
+      />
+    );
+
+    // Wait for form to render
+    await waitFor(() => {
+      expect(screen.getByTestId("amount-input")).toBeInTheDocument();
+    });
+
+    // Amount input should be pre-filled with the major-unit value (12.5 for 1250 USD minor)
+    const amountInput = screen.getByTestId("amount-input") as HTMLInputElement;
+    expect(amountInput.value).toBe("12.5");
+
+    // Note input should be pre-filled
+    const noteInput = screen.getByTestId("note-input") as HTMLInputElement;
+    expect(noteInput.value).toBe("lunch");
+
+    // Change the amount to 20.00 (→ 2000 minor units)
+    fireEvent.change(amountInput, { target: { value: "20.00" } });
+
+    // Change the note
+    fireEvent.change(noteInput, { target: { value: "dinner" } });
+
+    // Click save
+    const saveBtn = screen.getByTestId("save-btn");
+    fireEvent.click(saveBtn);
+
+    await waitFor(() => {
+      expect(mockUpdateTransaction).toHaveBeenCalledWith(
+        42,
+        expect.objectContaining({
+          amount: 2000,
+          type: "expense",
+          occurred_on: "2026-12-20",
+          note: "dinner",
+        })
+      );
+    });
+
+    // createTransaction must NOT have been called
+    expect(mockCreateTransaction).not.toHaveBeenCalled();
+
+    // onCreated callback fired with the updated transaction
+    expect(onCreated).toHaveBeenCalledWith(updatedTxn);
   });
 });

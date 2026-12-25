@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/useAuth";
 import { useCategories } from "../categories/useCategories";
-import { createTransaction } from "../../api/transactions";
-import { toMinor } from "../../lib/currency";
+import { createTransaction, updateTransaction } from "../../api/transactions";
+import { toMinor, fromMinor } from "../../lib/currency";
 import { toJalali } from "../../lib/dates";
 import type { CategoryKind, TransactionOut } from "../../api/types";
 import CategoryPicker from "./CategoryPicker";
@@ -12,6 +12,12 @@ import CategoryPicker from "./CategoryPicker";
 interface AddTransactionSheetProps {
   open: boolean;
   onClose: () => void;
+  /** When provided, the sheet opens in edit mode and pre-fills the form. */
+  transaction?: TransactionOut | null;
+  /**
+   * Called after a successful create OR update. The saved transaction is passed.
+   * (Reusing onCreated for both modes keeps the caller simple.)
+   */
   onCreated?: (txn: TransactionOut) => void;
 }
 
@@ -27,11 +33,14 @@ function todayISO(): string {
 export default function AddTransactionSheet({
   open,
   onClose,
+  transaction,
   onCreated,
 }: AddTransactionSheetProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { categories, loading: catsLoading } = useCategories();
+
+  const isEditMode = Boolean(transaction);
 
   const [kind, setKind] = useState<CategoryKind>("expense");
   const [amountStr, setAmountStr] = useState("");
@@ -40,6 +49,31 @@ export default function AddTransactionSheet({
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // (Re-)initialize form whenever the sheet opens or the edit target changes.
+  // We use user?.currency (a primitive) instead of the user object so that
+  // the effect does not re-trigger on every render due to object identity.
+  const currency = user?.currency;
+  useEffect(() => {
+    if (!open) return;
+
+    if (transaction && currency) {
+      setKind(transaction.type);
+      setAmountStr(String(fromMinor(transaction.amount, currency)));
+      setCategoryId(transaction.category_id ?? null);
+      setDateISO(transaction.occurred_on);
+      setNote(transaction.note ?? "");
+    } else {
+      // Create mode — reset to defaults
+      setKind("expense");
+      setAmountStr("");
+      setCategoryId(null);
+      setDateISO(todayISO());
+      setNote("");
+    }
+    setErrorMsg(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, transaction?.id, currency]);
 
   // Normalize Persian digits to Latin
   function normalizePersian(s: string): string {
@@ -66,13 +100,20 @@ export default function AddTransactionSheet({
     setSaving(true);
     try {
       const minorAmount = toMinor(normalizedAmount, user.currency);
-      const txn = await createTransaction({
+      const body = {
         type: kind,
         amount: minorAmount,
         occurred_on: dateISO,
-        ...(categoryId ? { category_id: categoryId } : {}),
-        ...(note.trim() ? { note: note.trim() } : {}),
-      });
+        ...(categoryId ? { category_id: categoryId } : { category_id: null }),
+        ...(note.trim() ? { note: note.trim() } : { note: undefined }),
+      };
+
+      let txn: TransactionOut;
+      if (isEditMode && transaction) {
+        txn = await updateTransaction(transaction.id, body);
+      } else {
+        txn = await createTransaction(body);
+      }
       onCreated?.(txn);
       handleClose();
     } catch (err: unknown) {
@@ -97,6 +138,16 @@ export default function AddTransactionSheet({
     onClose();
   }
 
+  const title = isEditMode
+    ? t("addTransaction.edit_title")
+    : t("addTransaction.title");
+  const saveLabel = isEditMode
+    ? t("addTransaction.save_edit")
+    : t("addTransaction.save");
+  const savingLabel = isEditMode
+    ? t("addTransaction.saving_edit")
+    : t("addTransaction.saving");
+
   return (
     <AnimatePresence>
       {open && (
@@ -118,7 +169,7 @@ export default function AddTransactionSheet({
             key="sheet"
             role="dialog"
             aria-modal="true"
-            aria-label={t("addTransaction.title")}
+            aria-label={title}
             dir="rtl"
             lang="fa"
             initial={{ y: "100%" }}
@@ -136,7 +187,7 @@ export default function AddTransactionSheet({
               {/* Title row */}
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold text-foreground">
-                  {t("addTransaction.title")}
+                  {title}
                 </h2>
                 <button
                   type="button"
@@ -285,7 +336,7 @@ export default function AddTransactionSheet({
                     : "bg-muted/30 cursor-not-allowed"
                 }`}
               >
-                {saving ? t("addTransaction.saving") : t("addTransaction.save")}
+                {saving ? savingLabel : saveLabel}
               </button>
             </div>
           </motion.div>
