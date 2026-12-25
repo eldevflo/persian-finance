@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.db import Base, get_db
 from app.main import app
@@ -11,7 +12,13 @@ TEST_DATABASE_URL = "sqlite://"  # in-memory SQLite
 
 @pytest.fixture(scope="session")
 def engine():
-    _engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
+    # StaticPool ensures all threads share a single in-memory SQLite connection,
+    # which is required when FastAPI dispatches sync endpoints to worker threads.
+    _engine = create_engine(
+        TEST_DATABASE_URL,
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
     Base.metadata.create_all(bind=_engine)
     yield _engine
     _engine.dispose()
@@ -19,12 +26,17 @@ def engine():
 
 @pytest.fixture()
 def db_session(engine):
-    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    """Each test gets a session wrapped in a transaction that is rolled back at teardown."""
+    connection = engine.connect()
+    transaction = connection.begin()
+    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=connection)
     session = TestingSessionLocal()
     try:
         yield session
     finally:
         session.close()
+        transaction.rollback()
+        connection.close()
 
 
 @pytest.fixture()
