@@ -24,7 +24,7 @@ const config: Config = {
       borderRadius: {
         xl: "var(--radius-xl, 1.5rem)",
         "2xl": "var(--radius-2xl, 2rem)",
-        "3xl": "3rem",
+        "3xl": "var(--radius-3xl, 2rem)",
       },
       boxShadow: {
         sm: "var(--shadow-sm)",

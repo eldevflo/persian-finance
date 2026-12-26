@@ -34,7 +34,12 @@ interface TransactionRowProps {
   onDeleted: () => void;
 }
 
-function TransactionRow({ txn, category, onEdit, onDeleted }: TransactionRowProps) {
+function TransactionRow({
+  txn,
+  category,
+  onEdit,
+  onDeleted,
+}: TransactionRowProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const currency = user?.currency ?? "IRR";
@@ -54,7 +59,7 @@ function TransactionRow({ txn, category, onEdit, onDeleted }: TransactionRowProp
   }
 
   return (
-    <div className="flex items-center gap-3 py-3 px-4 rounded-2xl bg-card shadow-sm">
+    <div className="glass flex items-center gap-3 py-3 px-4 rounded-3xl">
       {/* Category icon */}
       <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-muted/10 text-xl flex-shrink-0">
         {emoji}
@@ -62,7 +67,9 @@ function TransactionRow({ txn, category, onEdit, onDeleted }: TransactionRowProp
 
       {/* Main info */}
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-foreground truncate">{catName}</p>
+        <p className="text-sm font-semibold text-foreground truncate">
+          {catName}
+        </p>
         {txn.note && (
           <p className="text-xs text-muted truncate mt-0.5">{txn.note}</p>
         )}
@@ -70,7 +77,8 @@ function TransactionRow({ txn, category, onEdit, onDeleted }: TransactionRowProp
 
       {/* Amount */}
       <span className={`text-sm font-bold ${amountClass} flex-shrink-0`}>
-        {prefix}{formatMoney(txn.amount, currency)}
+        {prefix}
+        {formatMoney(txn.amount, currency)}
       </span>
 
       {/* Actions */}

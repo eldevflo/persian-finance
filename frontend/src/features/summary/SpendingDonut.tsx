@@ -1,4 +1,11 @@
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/useAuth";
 import { formatMoney } from "../../lib/currency";
@@ -6,22 +13,29 @@ import type { SummaryByCategory } from "../../api/types";
 
 /** Map a color_key to a hex color for chart slices. */
 const COLOR_MAP: Record<string, string> = {
-  red:    "#ef4444",
+  red: "#ef4444",
   orange: "#f97316",
   yellow: "#eab308",
-  green:  "#22c55e",
-  teal:   "#14b8a6",
-  blue:   "#3b82f6",
+  green: "#22c55e",
+  teal: "#14b8a6",
+  blue: "#3b82f6",
   indigo: "#6366f1",
   purple: "#a855f7",
-  pink:   "#ec4899",
-  gray:   "#6b7280",
+  pink: "#ec4899",
+  gray: "#6b7280",
 };
 
 function sliceColor(colorKey: string, index: number): string {
   if (colorKey in COLOR_MAP) return COLOR_MAP[colorKey];
   // Fallback palette for unknown keys
-  const fallback = ["#3b82f6", "#f97316", "#22c55e", "#ec4899", "#a855f7", "#eab308"];
+  const fallback = [
+    "#3b82f6",
+    "#f97316",
+    "#22c55e",
+    "#ec4899",
+    "#a855f7",
+    "#eab308",
+  ];
   return fallback[index % fallback.length];
 }
 
@@ -36,7 +50,7 @@ export default function SpendingDonut({ categories }: SpendingDonutProps) {
 
   if (categories.length === 0) {
     return (
-      <div className="bg-card rounded-3xl shadow-md p-4 mx-4 flex flex-col items-center justify-center min-h-[180px]">
+      <div className="glass rounded-3xl p-4 flex flex-col items-center justify-center min-h-[180px]">
         <p className="text-muted text-sm">{t("home.donut_empty")}</p>
       </div>
     );
@@ -49,8 +63,10 @@ export default function SpendingDonut({ categories }: SpendingDonutProps) {
   }));
 
   return (
-    <div className="bg-card rounded-3xl shadow-md p-4 mx-4">
-      <h3 className="text-sm font-semibold text-foreground mb-2">{t("home.spending_by_category")}</h3>
+    <div className="glass rounded-3xl p-4">
+      <h3 className="text-sm font-semibold text-foreground mb-2">
+        {t("home.spending_by_category")}
+      </h3>
       <ResponsiveContainer width="100%" height={220}>
         <PieChart>
           <Pie
@@ -76,7 +92,11 @@ export default function SpendingDonut({ categories }: SpendingDonutProps) {
           />
           <Legend
             formatter={(value) => value}
-            wrapperStyle={{ direction: "rtl", fontFamily: "Vazirmatn", fontSize: "12px" }}
+            wrapperStyle={{
+              direction: "rtl",
+              fontFamily: "Vazirmatn",
+              fontSize: "12px",
+            }}
           />
         </PieChart>
       </ResponsiveContainer>

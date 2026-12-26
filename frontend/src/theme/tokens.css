@@ -1,27 +1,41 @@
-/* Design tokens — light and dark */
+/* Design tokens — Aurora (SPIKE / throwaway) — light and dark */
 
 :root {
   /* ── Surfaces ─────────────────────────────── */
-  --color-background: #F7F7F9;
-  --color-foreground: #1A1A1E;
-  --color-muted: #8B8B99;
-  --color-card: #FFFFFF;
-  --color-border: #E4E4EE;
+  --color-background: #F1F2FB;      /* soft lavender-white */
+  --color-foreground: #14151D;
+  --color-muted: #5E6378;
+  --color-card: #FFFFFF;            /* solid elevated surface (legacy cards) */
+  --color-border: #E5E6F2;
 
   /* ── Semantic accent palette ─────────────── */
-  --color-positive: #34C77A;   /* income / green */
-  --color-negative: #FF6B6B;   /* expense / coral-red */
-  --color-accent: #A78BFA;     /* primary accent / lilac */
-  --color-accent-blue: #60A5FA; /* sky blue */
-  --color-accent-yellow: #FCD34D; /* soft yellow */
-  --color-accent-pink: #F9A8D4; /* pink */
+  --color-positive: #1FB874;   /* income / green */
+  --color-negative: #F0516B;   /* expense / coral-red */
+  --color-accent: #7C5CFF;     /* primary accent / aurora violet */
+  --color-accent-blue: #4C86FF;
+  --color-accent-yellow: #FBBF24;
+  --color-accent-pink: #D452E8;
+
+  /* ── Aurora gradient (smooth) + glow ──────── */
+  --gradient-aurora: linear-gradient(155deg, #5536E6 0%, #7A58F0 48%, #6E8BFA 100%);
+  --glow-accent: 0 22px 60px -18px rgba(107, 70, 230, 0.45);
+
+  /* ── Glass ───────────────────────────────── */
+  --glass-bg: rgba(255, 255, 255, 0.60);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* ── Ambient background glow ─────────────── */
+  --glow-1: rgba(124, 58, 237, 0.13);
+  --glow-2: rgba(56, 120, 255, 0.11);
 
   /* ── Radius tokens ─────────────────────── */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 2rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 2rem;
 
   /* ── Shadow tokens ─────────────────────── */
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
@@ -31,19 +45,32 @@
 
 [data-theme="dark"] {
   /* ── Surfaces ─────────────────────────────── */
-  --color-background: #121214;
-  --color-foreground: #F0F0F5;
-  --color-muted: #9999AA;
-  --color-card: #1E1E24;
-  --color-border: #2E2E3A;
+  --color-background: #0A0E1A;      /* deep navy-black */
+  --color-foreground: #ECEDF6;
+  --color-muted: #9FA3C0;
+  --color-card: #141A2B;            /* solid elevated surface (legacy cards) */
+  --color-border: #242B42;
 
-  /* ── Semantic accent palette (more saturated for dark legibility) */
-  --color-positive: #4ADE80;   /* income / green */
-  --color-negative: #FF8080;   /* expense / coral-red */
-  --color-accent: #C4B5FD;     /* primary accent / lilac */
-  --color-accent-blue: #93C5FD; /* sky blue */
-  --color-accent-yellow: #FDE68A; /* soft yellow */
-  --color-accent-pink: #FBCFE8; /* pink */
+  /* ── Semantic accent palette (saturated for dark legibility) */
+  --color-positive: #35D896;
+  --color-negative: #FF6B82;
+  --color-accent: #9D7BFF;
+  --color-accent-blue: #6BA0FF;
+  --color-accent-yellow: #FCD34D;
+  --color-accent-pink: #E879F9;
+
+  /* ── Aurora gradient (smooth) + glow ──────── */
+  --gradient-aurora: linear-gradient(155deg, #5536E6 0%, #7A58F0 48%, #6E8BFA 100%);
+  --glow-accent: 0 26px 70px -20px rgba(107, 70, 230, 0.6);
+
+  /* ── Glass ───────────────────────────────── */
+  --glass-bg: rgba(255, 255, 255, 0.055);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  /* ── Ambient background glow ─────────────── */
+  --glow-1: rgba(124, 58, 237, 0.28);
+  --glow-2: rgba(56, 120, 255, 0.22);
 
   /* ── Shadows (darker environments need more contrast) */
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.30), 0 1px 2px -1px rgb(0 0 0 / 0.20);

@@ -4,6 +4,7 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { Plus } from "lucide-react";
 import { listTransactions } from "../api/transactions";
 import { useCategories } from "../features/categories/useCategories";
 import TransactionList from "../features/transactions/TransactionList";
@@ -29,7 +30,11 @@ export default function Transactions() {
   const [editTxn, setEditTxn] = useState<TransactionOut | null>(null);
 
   const fetchPage = useCallback(
-    async (query: ListTransactionsQuery, pageOffset: number, replace: boolean) => {
+    async (
+      query: ListTransactionsQuery,
+      pageOffset: number,
+      replace: boolean,
+    ) => {
       setLoading(true);
       setError(null);
       try {
@@ -39,19 +44,19 @@ export default function Transactions() {
           offset: pageOffset,
         });
         setItems((prev) =>
-          replace ? result.items : [...prev, ...result.items]
+          replace ? result.items : [...prev, ...result.items],
         );
         setTotal(result.total);
         setOffset(pageOffset + result.items.length);
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "خطا در بارگذاری تراکنش‌ها"
+          err instanceof Error ? err.message : "خطا در بارگذاری تراکنش‌ها",
         );
       } finally {
         setLoading(false);
       }
     },
-    []
+    [],
   );
 
   // Initial load + refetch when filters change
@@ -98,7 +103,11 @@ export default function Transactions() {
   const hasMore = items.length < total;
 
   return (
-    <div className="flex flex-col min-h-screen bg-background" dir="rtl" lang="fa">
+    <div
+      className="flex flex-col min-h-screen bg-background"
+      dir="rtl"
+      lang="fa"
+    >
       {/* Header */}
       <div className="flex items-center justify-between px-5 pt-6 pb-4">
         <h1 className="text-2xl font-bold text-foreground">
@@ -108,9 +117,9 @@ export default function Transactions() {
           type="button"
           onClick={handleAddNew}
           aria-label={t("transactions.add")}
-          className="w-10 h-10 flex items-center justify-center rounded-full bg-accent text-white shadow-md hover:opacity-90 transition text-xl"
+          className="aurora glow w-10 h-10 flex items-center justify-center rounded-xl text-white hover:opacity-95 active:scale-95 transition"
         >
-          +
+          <Plus className="h-5 w-5" />
         </button>
       </div>
 
@@ -157,7 +166,7 @@ export default function Transactions() {
                   type="button"
                   onClick={handleLoadMore}
                   disabled={loading}
-                  className="px-6 py-2.5 rounded-2xl bg-card text-foreground text-sm font-semibold shadow-sm border border-muted/20 hover:bg-muted/10 transition disabled:opacity-50"
+                  className="glass px-6 py-2.5 rounded-3xl text-foreground text-sm font-semibold hover:opacity-90 transition disabled:opacity-50"
                 >
                   {loading ? (
                     <span className="flex items-center gap-2">

@@ -56,10 +56,15 @@ export default function CategoryPicker({
   }
 
   return (
-    <div className="grid grid-cols-4 gap-3" role="listbox" aria-label="انتخاب دسته‌بندی">
+    <div
+      className="grid grid-cols-4 gap-3"
+      role="listbox"
+      aria-label="انتخاب دسته‌بندی"
+    >
       {filtered.map((cat) => {
         const emoji = IMAGE_KEY_EMOJI[cat.image_key] ?? "📌";
-        const colorClass = COLOR_KEY_CLASS[cat.color_key] ?? "bg-gray-100 text-gray-700";
+        const colorClass =
+          COLOR_KEY_CLASS[cat.color_key] ?? "bg-gray-100 text-gray-700";
         const isSelected = cat.id === selectedId;
 
         return (
@@ -70,7 +75,7 @@ export default function CategoryPicker({
             aria-selected={isSelected}
             data-testid={`category-${cat.id}`}
             onClick={() => onSelect(cat.id)}
-            className={`flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all ${
+            className={`flex flex-col items-center gap-1.5 p-2 rounded-3xl transition-all ${
               isSelected
                 ? "ring-2 ring-accent shadow-md scale-105"
                 : "hover:scale-105 active:scale-95"

@@ -17,21 +17,28 @@ interface CategoryBreakdownProps {
 
 /** Map a color_key to a Tailwind-friendly hex color. */
 const COLOR_MAP: Record<string, string> = {
-  red:    "#ef4444",
+  red: "#ef4444",
   orange: "#f97316",
   yellow: "#eab308",
-  green:  "#22c55e",
-  teal:   "#14b8a6",
-  blue:   "#3b82f6",
+  green: "#22c55e",
+  teal: "#14b8a6",
+  blue: "#3b82f6",
   indigo: "#6366f1",
   purple: "#a855f7",
-  pink:   "#ec4899",
-  gray:   "#6b7280",
+  pink: "#ec4899",
+  gray: "#6b7280",
 };
 
 function sliceColor(colorKey: string, index: number): string {
   if (colorKey in COLOR_MAP) return COLOR_MAP[colorKey];
-  const fallback = ["#3b82f6", "#f97316", "#22c55e", "#ec4899", "#a855f7", "#eab308"];
+  const fallback = [
+    "#3b82f6",
+    "#f97316",
+    "#22c55e",
+    "#ec4899",
+    "#a855f7",
+    "#eab308",
+  ];
   return fallback[index % fallback.length];
 }
 
@@ -45,7 +52,9 @@ export default function CategoryBreakdown({ range }: CategoryBreakdownProps) {
   if (loading) {
     return (
       <div className="flex flex-col gap-3 px-4 py-6">
-        <p className="text-muted text-sm text-center">{t("insights.loading")}</p>
+        <p className="text-muted text-sm text-center">
+          {t("insights.loading")}
+        </p>
       </div>
     );
   }
@@ -75,7 +84,7 @@ export default function CategoryBreakdown({ range }: CategoryBreakdownProps) {
       <SpendingDonut categories={shares} />
 
       {/* Per-category rows */}
-      <div className="bg-card rounded-3xl shadow-md mx-4 overflow-hidden">
+      <div className="glass rounded-3xl overflow-hidden">
         <div className="px-4 pt-4 pb-2">
           <h3 className="text-sm font-semibold text-foreground">
             {t("insights.breakdown_title")}

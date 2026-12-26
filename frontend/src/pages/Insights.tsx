@@ -12,8 +12,8 @@ export default function Insights() {
   const { summary } = useSummary(range);
 
   return (
-    <div className="flex flex-col gap-4 pb-8 pt-4">
-      <div className="px-4">
+    <div className="flex flex-col gap-4 pb-8 pt-4 px-4">
+      <div>
         <h2 className="text-2xl font-bold text-foreground">{t("insights.title")}</h2>
       </div>
 

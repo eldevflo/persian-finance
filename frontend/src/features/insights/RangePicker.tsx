@@ -89,7 +89,7 @@ export default function RangePicker({ value, onChange }: RangePickerProps) {
   const lastLabel = toPersianDigits(`${prevJy}/${pad2(prevJm)}`);
 
   return (
-    <div className="bg-card rounded-3xl shadow-md mx-4 p-4 flex flex-col gap-3">
+    <div className="glass rounded-3xl p-4 flex flex-col gap-3">
       <h3 className="text-sm font-semibold text-foreground">
         {t("insights.range_label")}
       </h3>
@@ -101,8 +101,8 @@ export default function RangePicker({ value, onChange }: RangePickerProps) {
           onClick={() => selectPreset("this_month")}
           className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
             preset === "this_month"
-              ? "bg-accent text-white"
-              : "bg-surface text-foreground border border-border"
+              ? "aurora text-white"
+              : "bg-background/60 text-foreground border border-border"
           }`}
           data-testid="preset-this-month"
         >
@@ -114,8 +114,8 @@ export default function RangePicker({ value, onChange }: RangePickerProps) {
           onClick={() => selectPreset("last_month")}
           className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
             preset === "last_month"
-              ? "bg-accent text-white"
-              : "bg-surface text-foreground border border-border"
+              ? "aurora text-white"
+              : "bg-background/60 text-foreground border border-border"
           }`}
           data-testid="preset-last-month"
         >
@@ -127,8 +127,8 @@ export default function RangePicker({ value, onChange }: RangePickerProps) {
           onClick={() => selectPreset("custom")}
           className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
             preset === "custom"
-              ? "bg-accent text-white"
-              : "bg-surface text-foreground border border-border"
+              ? "aurora text-white"
+              : "bg-background/60 text-foreground border border-border"
           }`}
           data-testid="preset-custom"
         >
@@ -147,7 +147,7 @@ export default function RangePicker({ value, onChange }: RangePickerProps) {
               type="date"
               value={customFrom}
               onChange={(e) => setCustomFrom(e.target.value)}
-              className="flex-1 bg-surface border border-border rounded-lg px-3 py-1.5 text-sm text-foreground"
+              className="flex-1 bg-background/60 border border-border rounded-lg px-3 py-1.5 text-sm text-foreground"
               data-testid="custom-from"
             />
           </div>
@@ -159,7 +159,7 @@ export default function RangePicker({ value, onChange }: RangePickerProps) {
               type="date"
               value={customTo}
               onChange={(e) => setCustomTo(e.target.value)}
-              className="flex-1 bg-surface border border-border rounded-lg px-3 py-1.5 text-sm text-foreground"
+              className="flex-1 bg-background/60 border border-border rounded-lg px-3 py-1.5 text-sm text-foreground"
               data-testid="custom-to"
             />
           </div>
@@ -167,7 +167,7 @@ export default function RangePicker({ value, onChange }: RangePickerProps) {
             type="button"
             onClick={applyCustom}
             disabled={!customFrom || !customTo || customFrom > customTo}
-            className="mt-1 w-full py-2 rounded-xl bg-accent text-white text-sm font-medium disabled:opacity-50"
+            className="aurora glow mt-1 w-full py-2 rounded-xl text-white text-sm font-medium disabled:opacity-50"
             data-testid="apply-custom"
           >
             {t("insights.apply")}

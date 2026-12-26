@@ -20,7 +20,7 @@ export default function SummaryCards({ summary }: SummaryCardsProps) {
     <div className="grid grid-cols-3 gap-3 px-4 py-3">
       {/* Income */}
       <motion.div
-        className="bg-card rounded-2xl shadow-md p-3 flex flex-col gap-1"
+        className="bg-card rounded-3xl shadow-md p-3 flex flex-col gap-1"
         initial={cardPreset.initial}
         animate={cardPreset.animate}
         transition={{ ...cardPreset.transition, delay: 0 }}
@@ -36,7 +36,7 @@ export default function SummaryCards({ summary }: SummaryCardsProps) {
 
       {/* Expense */}
       <motion.div
-        className="bg-card rounded-2xl shadow-md p-3 flex flex-col gap-1"
+        className="bg-card rounded-3xl shadow-md p-3 flex flex-col gap-1"
         initial={cardPreset.initial}
         animate={cardPreset.animate}
         transition={{ ...cardPreset.transition, delay: 0.05 }}
@@ -52,7 +52,7 @@ export default function SummaryCards({ summary }: SummaryCardsProps) {
 
       {/* Net — emphasized */}
       <motion.div
-        className="bg-accent rounded-2xl shadow-lg p-3 flex flex-col gap-1"
+        className="bg-accent rounded-3xl shadow-lg p-3 flex flex-col gap-1"
         initial={cardPreset.initial}
         animate={cardPreset.animate}
         transition={{ ...cardPreset.transition, delay: 0.1 }}

@@ -117,7 +117,9 @@ export default function ManageCategories() {
       reload();
     } catch (err: unknown) {
       setFormError(
-        err instanceof Error ? err.message : t("settings.categories.error_save")
+        err instanceof Error
+          ? err.message
+          : t("settings.categories.error_save"),
       );
     } finally {
       setSaving(false);
@@ -139,7 +141,7 @@ export default function ManageCategories() {
       {/* Add button */}
       {!showForm && (
         <button
-          className="self-start px-4 py-2 rounded-xl bg-accent text-white text-sm font-medium"
+          className="aurora glow self-start px-4 py-2 rounded-xl text-white text-sm font-medium"
           onClick={openAddForm}
           data-testid="add-category-btn"
         >
@@ -150,7 +152,7 @@ export default function ManageCategories() {
       {/* Form */}
       {showForm && (
         <div
-          className="flex flex-col gap-3 bg-surface rounded-2xl p-4 border border-border"
+          className="glass flex flex-col gap-3 rounded-3xl p-4"
           data-testid="category-form"
         >
           <h3 className="font-semibold text-foreground">
@@ -165,7 +167,7 @@ export default function ManageCategories() {
               {t("settings.categories.name_label")}
             </label>
             <input
-              className="border border-border rounded-xl px-3 py-2 bg-background text-foreground text-sm"
+              className="border border-border rounded-xl px-3 py-2 bg-background/60 text-foreground text-sm"
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
               data-testid="category-name-input"
@@ -182,8 +184,8 @@ export default function ManageCategories() {
                 onClick={() => setForm((f) => ({ ...f, kind: k }))}
                 className={`flex-1 py-2 rounded-xl text-sm font-medium border ${
                   form.kind === k
-                    ? "bg-accent text-white border-accent"
-                    : "bg-background text-muted border-border"
+                    ? "aurora text-white border-transparent"
+                    : "bg-background/60 text-muted border-border"
                 }`}
                 data-testid={`category-kind-${k}`}
               >
@@ -205,7 +207,9 @@ export default function ManageCategories() {
                   key={ck}
                   onClick={() => setForm((f) => ({ ...f, color_key: ck }))}
                   className={`w-7 h-7 rounded-full border-2 ${
-                    form.color_key === ck ? "border-foreground" : "border-transparent"
+                    form.color_key === ck
+                      ? "border-foreground"
+                      : "border-transparent"
                   }`}
                   style={{ backgroundColor: COLOR_MAP[ck] ?? "#6B7280" }}
                   data-testid={`color-${ck}`}
@@ -221,7 +225,7 @@ export default function ManageCategories() {
               {t("settings.categories.image_label")}
             </label>
             <select
-              className="border border-border rounded-xl px-3 py-2 bg-background text-foreground text-sm"
+              className="border border-border rounded-xl px-3 py-2 bg-background/60 text-foreground text-sm"
               value={form.image_key}
               onChange={(e) =>
                 setForm((f) => ({ ...f, image_key: e.target.value }))
@@ -237,7 +241,10 @@ export default function ManageCategories() {
           </div>
 
           {formError && (
-            <p className="text-red-500 text-sm" data-testid="category-form-error">
+            <p
+              className="text-negative text-sm"
+              data-testid="category-form-error"
+            >
               {formError}
             </p>
           )}
@@ -246,7 +253,7 @@ export default function ManageCategories() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex-1 py-2 rounded-xl bg-accent text-white text-sm font-semibold disabled:opacity-50"
+              className="aurora glow flex-1 py-2 rounded-xl text-white text-sm font-semibold disabled:opacity-50"
               data-testid="category-save-btn"
             >
               {saving
@@ -268,9 +275,7 @@ export default function ManageCategories() {
       {loading && (
         <p className="text-muted text-sm">{t("settings.categories.loading")}</p>
       )}
-      {error && (
-        <p className="text-red-500 text-sm">{error}</p>
-      )}
+      {error && <p className="text-negative text-sm">{error}</p>}
 
       {/* User categories */}
       {userCategories.length > 0 && (
@@ -317,7 +322,7 @@ function CategoryRow({ cat, readOnly, onEdit, onDelete }: CategoryRowProps) {
 
   return (
     <div
-      className="flex items-center gap-3 bg-surface rounded-xl px-3 py-2 border border-border"
+      className="glass flex items-center gap-3 rounded-xl px-3 py-2"
       data-testid={`category-row-${cat.id}`}
     >
       <span
@@ -346,7 +351,7 @@ function CategoryRow({ cat, readOnly, onEdit, onDelete }: CategoryRowProps) {
           </button>
           <button
             onClick={onDelete}
-            className="text-xs text-red-500"
+            className="text-xs text-negative"
             data-testid={`delete-category-${cat.id}`}
           >
             {t("settings.categories.delete")}

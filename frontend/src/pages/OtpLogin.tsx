@@ -26,7 +26,11 @@ export default function OtpLogin() {
       setStep("code");
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(typeof err.detail === "string" ? err.detail : t("auth.otp.error_generic"));
+        setError(
+          typeof err.detail === "string"
+            ? err.detail
+            : t("auth.otp.error_generic"),
+        );
       } else {
         setError(t("auth.otp.error_generic"));
       }
@@ -44,7 +48,11 @@ export default function OtpLogin() {
       navigate("/");
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(typeof err.detail === "string" ? err.detail : t("auth.otp.error_generic"));
+        setError(
+          typeof err.detail === "string"
+            ? err.detail
+            : t("auth.otp.error_generic"),
+        );
       } else {
         setError(t("auth.otp.error_generic"));
       }
@@ -57,15 +65,27 @@ export default function OtpLogin() {
     <div
       dir="rtl"
       lang="fa"
-      className="min-h-screen bg-background flex items-center justify-center px-4"
+      className="relative min-h-screen bg-background flex items-center justify-center px-4 overflow-hidden"
     >
-      <div className="w-full max-w-sm bg-card rounded-2xl shadow-md p-8 flex flex-col gap-6">
-        <h1 className="text-2xl font-bold text-foreground text-center">
+      <div className="app-glow" aria-hidden="true" />
+      <div className="glass relative z-10 w-full max-w-sm rounded-3xl p-8 flex flex-col gap-6">
+        <div className="flex flex-col items-center gap-2">
+          <div
+            className="aurora glow h-14 w-14 rounded-3xl"
+            aria-hidden="true"
+          />
+          <span className="text-lg font-bold text-foreground">دخل و خرج</span>
+        </div>
+        <h1 className="text-xl font-bold text-foreground text-center">
           {t("auth.otp.title")}
         </h1>
 
         {step === "phone" ? (
-          <form onSubmit={handleRequestOtp} className="flex flex-col gap-4" noValidate>
+          <form
+            onSubmit={handleRequestOtp}
+            className="flex flex-col gap-4"
+            noValidate
+          >
             <div className="flex flex-col gap-1">
               <label htmlFor="otp-phone" className="text-sm text-foreground">
                 {t("auth.otp.phone")}
@@ -78,7 +98,7 @@ export default function OtpLogin() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 required
-                className="rounded-xl border border-muted bg-background px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
+                className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
               />
             </div>
 
@@ -96,14 +116,20 @@ export default function OtpLogin() {
               type="submit"
               data-testid="request-btn"
               disabled={loading}
-              className="bg-accent text-white rounded-xl py-2 font-semibold hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="aurora glow text-white rounded-3xl py-2.5 font-semibold hover:opacity-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? t("auth.otp.requesting") : t("auth.otp.request_btn")}
             </button>
           </form>
         ) : (
-          <form onSubmit={handleVerifyOtp} className="flex flex-col gap-4" noValidate>
-            <p className="text-sm text-muted text-right">{t("auth.otp.sent_hint")}</p>
+          <form
+            onSubmit={handleVerifyOtp}
+            className="flex flex-col gap-4"
+            noValidate
+          >
+            <p className="text-sm text-muted text-right">
+              {t("auth.otp.sent_hint")}
+            </p>
 
             <div className="flex flex-col gap-1">
               <label htmlFor="otp-code" className="text-sm text-foreground">
@@ -118,7 +144,7 @@ export default function OtpLogin() {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 required
-                className="rounded-xl border border-muted bg-background px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-center tracking-widest"
+                className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-center tracking-widest"
               />
             </div>
 
@@ -136,7 +162,7 @@ export default function OtpLogin() {
               type="submit"
               data-testid="verify-btn"
               disabled={loading}
-              className="bg-accent text-white rounded-xl py-2 font-semibold hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="aurora glow text-white rounded-3xl py-2.5 font-semibold hover:opacity-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? t("auth.otp.verifying") : t("auth.otp.verify_btn")}
             </button>

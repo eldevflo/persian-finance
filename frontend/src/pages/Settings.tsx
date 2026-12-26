@@ -43,9 +43,13 @@ export default function Settings() {
       </h1>
 
       {/* ── Currency ──────────────────────────────────────────────────── */}
-      <section className="flex flex-col gap-3 bg-surface rounded-2xl p-4 border border-border">
-        <h2 className="font-semibold text-foreground">{t("settings.currency.title")}</h2>
-        <p className="text-sm text-muted">{t("settings.currency.description")}</p>
+      <section className="glass flex flex-col gap-3 rounded-3xl p-4">
+        <h2 className="font-semibold text-foreground">
+          {t("settings.currency.title")}
+        </h2>
+        <p className="text-sm text-muted">
+          {t("settings.currency.description")}
+        </p>
         <select
           data-testid="currency-select"
           className="border border-border rounded-xl px-3 py-2 bg-background text-foreground text-sm"
@@ -67,8 +71,10 @@ export default function Settings() {
       </section>
 
       {/* ── Theme ─────────────────────────────────────────────────────── */}
-      <section className="flex flex-col gap-3 bg-surface rounded-2xl p-4 border border-border">
-        <h2 className="font-semibold text-foreground">{t("settings.theme.title")}</h2>
+      <section className="glass flex flex-col gap-3 rounded-3xl p-4">
+        <h2 className="font-semibold text-foreground">
+          {t("settings.theme.title")}
+        </h2>
         <div className="flex gap-2">
           {THEME_OPTIONS.map(({ value, label }) => (
             <button
@@ -77,8 +83,8 @@ export default function Settings() {
               onClick={() => setTheme(value)}
               className={`flex-1 py-2 rounded-xl text-sm font-medium border transition-colors ${
                 theme === value
-                  ? "bg-accent text-white border-accent"
-                  : "bg-background text-muted border-border"
+                  ? "aurora text-white border-transparent"
+                  : "bg-background/60 text-muted border-border"
               }`}
             >
               {label}
@@ -88,8 +94,10 @@ export default function Settings() {
       </section>
 
       {/* ── Sound ─────────────────────────────────────────────────────── */}
-      <section className="flex flex-col gap-3 bg-surface rounded-2xl p-4 border border-border">
-        <h2 className="font-semibold text-foreground">{t("settings.sound.title")}</h2>
+      <section className="glass flex flex-col gap-3 rounded-3xl p-4">
+        <h2 className="font-semibold text-foreground">
+          {t("settings.sound.title")}
+        </h2>
         <div className="flex items-center justify-between">
           <span className="text-sm text-foreground">
             {soundEnabled
@@ -100,7 +108,7 @@ export default function Settings() {
             data-testid="sound-toggle"
             onClick={() => setSound(!soundEnabled)}
             className={`w-12 h-6 rounded-full relative transition-colors ${
-              soundEnabled ? "bg-accent" : "bg-border"
+              soundEnabled ? "aurora" : "bg-border"
             }`}
             role="switch"
             aria-checked={soundEnabled}
@@ -115,10 +123,14 @@ export default function Settings() {
       </section>
 
       {/* ── Language ──────────────────────────────────────────────────── */}
-      <section className="flex flex-col gap-3 bg-surface rounded-2xl p-4 border border-border">
-        <h2 className="font-semibold text-foreground">{t("settings.language.title")}</h2>
+      <section className="glass flex flex-col gap-3 rounded-3xl p-4">
+        <h2 className="font-semibold text-foreground">
+          {t("settings.language.title")}
+        </h2>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-foreground">{t("settings.language.current")}</span>
+          <span className="text-sm text-foreground">
+            {t("settings.language.current")}
+          </span>
           <span className="text-sm font-medium text-accent px-2 py-0.5 rounded-lg bg-accent/10">
             {t("settings.language.persian")}
           </span>
@@ -127,7 +139,7 @@ export default function Settings() {
       </section>
 
       {/* ── Manage Categories ─────────────────────────────────────────── */}
-      <section className="flex flex-col gap-3 bg-surface rounded-2xl p-4 border border-border">
+      <section className="glass flex flex-col gap-3 rounded-3xl p-4">
         <h2 className="font-semibold text-foreground">
           {t("settings.categories.title")}
         </h2>

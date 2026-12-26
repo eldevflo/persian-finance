@@ -36,7 +36,11 @@ export default function Register() {
       navigate("/");
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(typeof err.detail === "string" ? err.detail : t("auth.register.error_generic"));
+        setError(
+          typeof err.detail === "string"
+            ? err.detail
+            : t("auth.register.error_generic"),
+        );
       } else {
         setError(t("auth.register.error_generic"));
       }
@@ -49,14 +53,26 @@ export default function Register() {
     <div
       dir="rtl"
       lang="fa"
-      className="min-h-screen bg-background flex items-center justify-center px-4"
+      className="relative min-h-screen bg-background flex items-center justify-center px-4 overflow-hidden"
     >
-      <div className="w-full max-w-sm bg-card rounded-2xl shadow-md p-8 flex flex-col gap-6">
-        <h1 className="text-2xl font-bold text-foreground text-center">
+      <div className="app-glow" aria-hidden="true" />
+      <div className="glass relative z-10 w-full max-w-sm rounded-3xl p-8 flex flex-col gap-6">
+        <div className="flex flex-col items-center gap-2">
+          <div
+            className="aurora glow h-14 w-14 rounded-3xl"
+            aria-hidden="true"
+          />
+          <span className="text-lg font-bold text-foreground">دخل و خرج</span>
+        </div>
+        <h1 className="text-xl font-bold text-foreground text-center">
           {t("auth.register.title")}
         </h1>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-4"
+          noValidate
+        >
           <div className="flex flex-col gap-1">
             <label htmlFor="reg-email" className="text-sm text-foreground">
               {t("auth.register.email")}
@@ -68,7 +84,7 @@ export default function Register() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded-xl border border-muted bg-background px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
+              className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
             />
           </div>
 
@@ -83,12 +99,15 @@ export default function Register() {
               autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="rounded-xl border border-muted bg-background px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
+              className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="reg-display-name" className="text-sm text-foreground">
+            <label
+              htmlFor="reg-display-name"
+              className="text-sm text-foreground"
+            >
               {t("auth.register.display_name")}
             </label>
             <input
@@ -98,7 +117,7 @@ export default function Register() {
               autoComplete="name"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="rounded-xl border border-muted bg-background px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
+              className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
             />
           </div>
 
@@ -114,7 +133,7 @@ export default function Register() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="rounded-xl border border-muted bg-background px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
+              className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
 
@@ -132,7 +151,7 @@ export default function Register() {
             type="submit"
             data-testid="submit-btn"
             disabled={loading}
-            className="bg-accent text-white rounded-xl py-2 font-semibold hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="aurora glow text-white rounded-3xl py-2.5 font-semibold hover:opacity-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? t("auth.register.loading") : t("auth.register.submit")}
           </button>
@@ -140,7 +159,10 @@ export default function Register() {
 
         <div className="text-center text-sm text-muted">
           {t("auth.register.login_prompt")}{" "}
-          <Link to="/login" className="text-accent hover:underline font-semibold">
+          <Link
+            to="/login"
+            className="text-accent hover:underline font-semibold"
+          >
             {t("auth.register.login_link")}
           </Link>
         </div>

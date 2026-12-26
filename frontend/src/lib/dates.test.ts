@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { toJalali, jalaliMonthKey, formatJalaliMonth } from "./dates";
+import {
+  toJalali,
+  jalaliMonthKey,
+  formatJalaliMonth,
+  JALALI_MONTH_NAMES,
+  JALALI_WEEKDAYS_SHORT,
+  JALALI_WEEKDAYS_LONG,
+  todayISO,
+} from "./dates";
 
 const hasPersianDigits = (s: string) => /[۰-۹]/.test(s);
 const hasLatinDigits = (s: string) => /[0-9]/.test(s);
@@ -81,5 +89,28 @@ describe("formatJalaliMonth", () => {
     const hasFarvardin = result.includes("فروردین");
     const hasMonthNum = result.includes("۱");
     expect(hasFarvardin || hasMonthNum).toBe(true);
+  });
+});
+
+describe("Jalali name arrays", () => {
+  it("has 12 month names starting with فروردین", () => {
+    expect(JALALI_MONTH_NAMES).toHaveLength(12);
+    expect(JALALI_MONTH_NAMES[0]).toBe("فروردین");
+    expect(JALALI_MONTH_NAMES[11]).toBe("اسفند");
+  });
+
+  it("has 7 weekday names (short and long) with Saturday first, Friday last", () => {
+    expect(JALALI_WEEKDAYS_SHORT).toHaveLength(7);
+    expect(JALALI_WEEKDAYS_LONG).toHaveLength(7);
+    expect(JALALI_WEEKDAYS_LONG[0]).toBe("شنبه"); // Saturday
+    expect(JALALI_WEEKDAYS_LONG[6]).toBe("جمعه"); // Friday
+  });
+});
+
+describe("todayISO", () => {
+  it("returns today's date as YYYY-MM-DD", () => {
+    const now = new Date();
+    const expected = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    expect(todayISO()).toBe(expected);
   });
 });

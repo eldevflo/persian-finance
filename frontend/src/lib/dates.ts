@@ -15,7 +15,7 @@
 
 import { toJalaali as jalaaliConvert } from "jalaali-js";
 
-const JALALI_MONTH_NAMES: readonly string[] = [
+export const JALALI_MONTH_NAMES: readonly string[] = [
   "فروردین",  // 1
   "اردیبهشت", // 2
   "خرداد",    // 3
@@ -29,6 +29,36 @@ const JALALI_MONTH_NAMES: readonly string[] = [
   "بهمن",     // 11
   "اسفند",    // 12
 ];
+
+/** Jalali weekday names, Saturday-first (index 0) to Friday (index 6). */
+export const JALALI_WEEKDAYS_SHORT: readonly string[] = [
+  "ش",
+  "ی",
+  "د",
+  "س",
+  "چ",
+  "پ",
+  "ج",
+];
+
+export const JALALI_WEEKDAYS_LONG: readonly string[] = [
+  "شنبه",
+  "یک‌شنبه",
+  "دوشنبه",
+  "سه‌شنبه",
+  "چهارشنبه",
+  "پنج‌شنبه",
+  "جمعه",
+];
+
+/** Today's date as an ISO string "YYYY-MM-DD" in the local timezone. */
+export function todayISO(): string {
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
 
 /** Convert a string of Latin digits to Persian digits. */
 export function toPersianDigits(input: string): string {

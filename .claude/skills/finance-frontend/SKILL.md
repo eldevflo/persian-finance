@@ -66,7 +66,7 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   the API; display with `toJalali`; bucket/group with `jalaliMonthKey`.
 - **Design tokens, not raw colors.** Use `bg-background`, `bg-card`,
   `text-foreground`, `text-muted`, `text-positive` (income/green),
-  `text-negative` (expense/coral), `bg-accent`, `shadow-md`, `rounded-2xl`. They
+  `text-negative` (expense/coral), `bg-accent`, `shadow-md`, `rounded-3xl`. They
   adapt to light/dark automatically.
 - **Motion & sound** honor user settings: use `motion/presets` (collapse to
   reduced variants under `prefers-reduced-motion`) and `useSound().play(...)`

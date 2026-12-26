@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/useAuth";
 import { useCategories } from "../categories/useCategories";
@@ -83,7 +84,7 @@ export default function AddTransactionSheet({
   // Normalize Persian digits to Latin
   function normalizePersian(s: string): string {
     return s.replace(/[۰-۹]/g, (ch) =>
-      String(ch.charCodeAt(0) - "۰".charCodeAt(0))
+      String(ch.charCodeAt(0) - "۰".charCodeAt(0)),
     );
   }
 
@@ -125,9 +126,7 @@ export default function AddTransactionSheet({
       handleClose();
     } catch (err: unknown) {
       setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : t("addTransaction.error_generic")
+        err instanceof Error ? err.message : t("addTransaction.error_generic"),
       );
     } finally {
       setSaving(false);
@@ -193,24 +192,20 @@ export default function AddTransactionSheet({
             <div className="px-5 pb-10 pt-2 flex flex-col gap-5">
               {/* Title row */}
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-foreground">
-                  {title}
-                </h2>
+                <h2 className="text-lg font-bold text-foreground">{title}</h2>
                 <button
                   type="button"
                   onClick={handleClose}
                   aria-label={t("addTransaction.close")}
                   className="w-8 h-8 flex items-center justify-center rounded-full bg-muted/20 hover:bg-muted/40 transition"
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                    <path d="M18 6L6 18M6 6l12 12" />
-                  </svg>
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Income / Expense toggle */}
               <div
-                className="flex rounded-2xl overflow-hidden border border-muted/20 bg-background"
+                className="flex rounded-3xl overflow-hidden border border-border bg-background/60"
                 role="group"
                 aria-label={t("addTransaction.kind_label")}
               >
@@ -220,7 +215,7 @@ export default function AddTransactionSheet({
                   onClick={() => handleKindChange("expense")}
                   className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${
                     kind === "expense"
-                      ? "bg-red-500 text-white"
+                      ? "bg-negative text-white"
                       : "text-muted hover:bg-muted/10"
                   }`}
                 >
@@ -232,7 +227,7 @@ export default function AddTransactionSheet({
                   onClick={() => handleKindChange("income")}
                   className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${
                     kind === "income"
-                      ? "bg-green-500 text-white"
+                      ? "bg-positive text-white"
                       : "text-muted hover:bg-muted/10"
                   }`}
                 >
@@ -257,7 +252,7 @@ export default function AddTransactionSheet({
                   value={amountStr}
                   onChange={(e) => setAmountStr(e.target.value)}
                   placeholder="0"
-                  className="text-3xl font-bold text-foreground bg-background border border-muted/20 rounded-2xl px-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
+                  className="text-3xl font-bold text-foreground bg-background/60 border border-border rounded-3xl px-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
                   autoComplete="off"
                 />
               </div>
@@ -296,7 +291,7 @@ export default function AddTransactionSheet({
                     type="date"
                     value={dateISO}
                     onChange={(e) => setDateISO(e.target.value)}
-                    className="w-full bg-background border border-muted/20 rounded-2xl px-4 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-accent"
+                    className="w-full bg-background/60 border border-border rounded-3xl px-4 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-accent"
                   />
                   {/* Display Jalali date as overlay hint */}
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted text-sm pointer-events-none select-none">
@@ -320,13 +315,13 @@ export default function AddTransactionSheet({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder={t("addTransaction.note_placeholder")}
-                  className="bg-background border border-muted/20 rounded-2xl px-4 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40"
+                  className="bg-background/60 border border-border rounded-3xl px-4 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40"
                 />
               </div>
 
               {/* Error message */}
               {errorMsg && (
-                <p className="text-red-500 text-sm text-center" role="alert">
+                <p className="text-negative text-sm text-center" role="alert">
                   {errorMsg}
                 </p>
               )}
@@ -337,9 +332,9 @@ export default function AddTransactionSheet({
                 data-testid="save-btn"
                 disabled={!isValidAmount || saving}
                 onClick={handleSave}
-                className={`w-full py-3.5 rounded-2xl font-bold text-white text-base transition-all shadow-md ${
+                className={`w-full py-3.5 rounded-3xl font-bold text-white text-base transition-all ${
                   isValidAmount && !saving
-                    ? "bg-accent hover:opacity-90 active:scale-98"
+                    ? "aurora glow hover:opacity-95 active:scale-[0.98]"
                     : "bg-muted/30 cursor-not-allowed"
                 }`}
               >
