@@ -29,9 +29,12 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
 
 - `api/` — `client.ts` (`apiClient<T>`: Bearer attach, `ApiError`, one-shot 401
   refresh+retry, `VITE_API_URL` base), `types.ts` (mirror the backend; **all
-  entity ids/`category_id`/`user_id` are `number`**), and `auth.ts`/`categories.ts`/
-  `transactions.ts`/`summary.ts` typed endpoint fns. `auth/tokenStore.ts` holds
-  access+refresh in localStorage.
+  entity ids/`category_id`/`user_id` are `number`**; `UserOut` now carries
+  `monthly_income: number | null` and `onboarding_completed: boolean`), and
+  `auth.ts`/`categories.ts`/`transactions.ts`/`summary.ts` typed endpoint fns.
+  `categories.ts` also exports `listCategoryCatalog` (calls `GET /categories/catalog`).
+  `onboarding.ts` exports `postOnboarding` and `syncIncome`.
+  `auth/tokenStore.ts` holds access+refresh in localStorage.
 - `auth/` — `AuthProvider.tsx` + `useAuth.ts`: `{user, loading, isAuthenticated,
   login, register, requestOtp, verifyOtp, logout, setUser, refreshUser}`. Stores
   tokens then `getMe`; restores session on mount.
@@ -46,21 +49,44 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   `JALALI_WEEKDAYS_SHORT/LONG`, Saturday-first). All conversion is pure integer
   y/m/d math — only `jalaliWeekdayIndex` touches a `Date`, built from local
   components to read a weekday (never parse an ISO string as a UTC instant).
-- `components/` — shared, feature-agnostic UI. `Calendar.tsx` (Jalali month grid,
+- `components/` — shared, feature-agnostic UI. `Input.tsx` (adapted from
+  vibefarsi: `Input` + `Label` + `Field` wrapper; props `startAddon`/`endAddon`/
+  `error` plus native input attrs; styled with app tokens — `rounded-xl border
+  border-border bg-background/60 focus:ring-accent`, no `cn`/shadcn tokens). Use
+  `<Field label htmlFor hint>` + `<Input id .../>` for labeled text fields; pass
+  `className="text-right"` for RTL text, `dir="ltr"` for phones/emails/codes.
+  Used by the auth pages and the category name field. Note: no `tailwind-merge`,
+  so a `className` can't override a conflicting base utility (e.g. `rounded-3xl`
+  won't beat the base `rounded-xl`) — AddTransactionSheet's bespoke large
+  amount/note fields stay as raw `<input>` for that reason. `Calendar.tsx` (Jalali month grid,
   Saturday-first, dimmed Fridays, today ring, RTL nav; ISO in/out) and
   `DatePicker.tsx` (default export: field + framer-motion popover holding
   `Calendar`, closes on Escape/outside-click). Both speak ISO `"YYYY-MM-DD"`
   strings (or `null`), not JS `Date`. `DatePicker` props: `value`, `onChange`,
   `placeholder`, `clearable`, `weekday`, `min`, `max`, `disabled`, `data-testid`.
-- `app/` — `Router.tsx` (public `/login`,`/register`,`/otp`; protected `/`,
-  `/transactions`,`/insights`,`/settings`), `RequireAuth.tsx`, `AppShell.tsx`
-  (RTL layout, nav, "+" trigger wired to the add sheet), `BottomNav.tsx`.
+  `Combobox.tsx` (named export, adapted from vibefarsi) — the app's **select**:
+  a searchable, RTL-aware dropdown. Props: `options: {value,label}[]`, `value`
+  (the selected option's `value`), `onChange(value)` (emits the value, not the
+  label), `placeholder`, `emptyText`, `strict` (snap free text to a match or
+  revert on blur), `id`/`name`/`disabled`/`data-testid`/`aria-*`. It folds
+  Persian/Arabic char + ZWNJ variants when matching, and portals its listbox to
+  `document.body` (same reason as DatePicker). For value≠label selects build
+  `{value: String(id), label: name}` and parse the value back in `onChange`;
+  for an "all"/empty choice add `{value: "", label}`. Styled with app tokens.
+- `app/` — `Router.tsx` (public `/login`,`/register`,`/otp`; onboarding `/onboarding`;
+  protected `/`,`/transactions`,`/insights`,`/settings`), `RequireAuth.tsx`,
+  `RequireOnboarded.tsx` (redirects logged-in but not-onboarded users to `/onboarding`;
+  mirrors `RequireAuth`), `AppShell.tsx` (RTL layout, nav, "+" trigger wired to the
+  add sheet), `BottomNav.tsx`.
+  The `/onboarding` route renders outside `AppShell` — full-screen, no bottom nav.
 - `features/` — `transactions/` (`AddTransactionSheet.tsx` create+edit via optional
   `transaction` prop, `CategoryPicker.tsx`, `TransactionList.tsx`+`groupByJalaliDate`,
-  `TransactionFilters.tsx`), `categories/` (`useCategories.ts`, `ManageCategories.tsx`),
-  `summary/` (`useSummary.ts`, `SummaryCards.tsx`, `SpendingDonut.tsx`, `TrendBars.tsx`
-  + `bucketByJalaliMonth.ts`), `insights/` (`RangePicker.tsx`, `computeCategoryShares.ts`,
-  `CategoryBreakdown.tsx`).
+  `TransactionFilters.tsx`), `categories/` (`useCategories.ts`, `ManageCategories.tsx`,
+  `presets.ts` — shared category preset constants used by both the onboarding wizard
+  and `ManageCategories`), `summary/` (`useSummary.ts`, `SummaryCards.tsx`,
+  `SpendingDonut.tsx`, `TrendBars.tsx` + `bucketByJalaliMonth.ts`),
+  `insights/` (`RangePicker.tsx`, `computeCategoryShares.ts`, `CategoryBreakdown.tsx`),
+  `onboarding/` (`OnboardingWizard.tsx` — see Onboarding & income below).
 - `motion/` — `presets.ts` (Framer Motion springs + reduced-motion variants),
   `MotionConfig.tsx`. `sound/` — `SoundProvider.tsx`, `useSound.ts` (`play(name)`
   reads the pref at play time, silent when off), `useSoundPref.ts` (localStorage
@@ -81,6 +107,10 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   `jalaliMonthKey`. **Never use a native `<input type="date">`** (it renders a
   Gregorian picker) — use `components/DatePicker` for all date entry; for a range,
   compose two (`from`/`to`, wiring `min`/`max` to each other).
+- **Selects: use `components/Combobox`, never a native `<select>`.** All
+  dropdowns go through it (currency, category filter, category image key, …).
+  In tests, drive it by `fireEvent.focus` on the input then `fireEvent.mouseDown`
+  the option text — not `fireEvent.change` with a value.
 - **Design tokens, not raw colors.** Use `bg-background`, `bg-card`,
   `text-foreground`, `text-muted`, `text-positive` (income/green),
   `text-negative` (expense/coral), `bg-accent`, `shadow-md`, `rounded-3xl`. They
@@ -101,6 +131,47 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
 - **Pure helpers are unit-tested** (`bucketByJalaliMonth`, `computeCategoryShares`,
   `groupByJalaliDate`, currency/date utils). Extract logic into pure functions
   and test those directly; follow TDD (RED→GREEN).
+
+## Onboarding & income
+
+### Routing & guard
+
+A logged-in user who has `onboarding_completed === false` is intercepted by
+`RequireOnboarded` (`src/app/RequireOnboarded.tsx`) and redirected to `/onboarding`.
+The `/onboarding` page (`src/pages/Onboarding.tsx`) renders outside `AppShell` —
+full-screen, no bottom nav. All other protected routes are wrapped by `RequireAuth`
+and then `RequireOnboarded`.
+
+### Onboarding wizard
+
+`src/features/onboarding/OnboardingWizard.tsx` — a two-step wizard:
+- **Step 1** (skippable): ask for a regular monthly income amount.
+- **Step 2**: let the user pick categories from the catalog (returned by
+  `listCategoryCatalog`) and optionally add custom ones. Zero selections are allowed.
+
+Category preset constants (emoji, default picks, etc.) live in
+`src/features/categories/presets.ts` and are imported by both the wizard and
+`ManageCategories`.
+
+On submit, the wizard calls `postOnboarding` (`src/api/onboarding.ts`), then
+refreshes the user via `refreshUser()` so `onboarding_completed` flips and routing
+unblocks.
+
+### Income sync on Home mount
+
+`src/pages/Home.tsx` calls `syncIncome` (`src/api/onboarding.ts`) once on mount
+when the user has `monthly_income` set. The frontend computes:
+- `month_key` — current Jalali month as `"YYYY-M"` (via `jalaliMonthKey` from `lib/dates.ts`).
+- `occurred_on` — Gregorian ISO date of the first day of that Jalali month (via
+  `jalaliToISO` from `lib/dates.ts`).
+
+After the sync call returns, Home reloads the summary and recent transactions so the
+income row is reflected immediately.
+
+Home also displays the user's monthly income reference number (Persian-formatted,
+minor-unit → display) under `data-testid="monthly-income"` (i18n key
+`home.monthly_income`). This number respects the same hide/show toggle used for
+balance amounts.
 
 ## Known deferred items (see plan ledger "Deferred minors")
 

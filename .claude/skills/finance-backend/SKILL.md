@@ -19,7 +19,7 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   ```
 - Run the dev server: `cd backend && .venv/bin/uvicorn app.main:app --reload`.
 - Migrations: `cd backend && .venv/bin/alembic upgrade head`. Add a new revision
-  after model changes (current head: `0002`). Tests build the schema from
+  after model changes (current head: `0003`). Tests build the schema from
   `Base.metadata` (not alembic), so also keep migrations in sync by hand.
 
 ## Layout (`backend/app/`)
@@ -38,9 +38,10 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
 - `auth.py` — `/auth` router: register(201)/login/refresh/otp/request/otp/verify.
   `_make_pair(user_id)` builds a `TokenPair`; JWT `sub` = `str(user.id)`.
 - `users.py` — `GET`/`PATCH /me`.
-- `categories.py` — `/categories` CRUD. `seed.py` — `DEFAULT_CATEGORIES` +
+- `categories.py` — `/categories` CRUD + catalog endpoint. `seed.py` — `DEFAULT_CATEGORIES` +
   `seed_default_categories(db)` (idempotent); uncategorized fallback is named
   exactly `دسته‌بندی‌نشده`.
+- `onboarding.py` — `POST /onboarding` and `POST /me/income/sync` (see Onboarding & income below).
 - `transactions.py` — `/transactions` CRUD with filters + pagination.
 - `summary.py` — `GET /summary?from=&to=`.
 - `schemas.py` — all Pydantic models. Output models use
@@ -60,6 +61,55 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   `user_id IS NULL` and are read-only (editing/deleting → 403); deleting a user
   category reassigns its transactions to the uncategorized fallback.
 - Put validation in Pydantic schemas (`Literal`, `Field(gt=0)`) so bad input is 422.
+
+## Onboarding & income (`migration 0003_onboarding`)
+
+### User model additions
+
+`User` has three new fields:
+- `monthly_income: int | None` — recurring monthly income in minor units (None when not set).
+- `income_month_key: str | None` — the last Jalali month key an income Transaction was
+  generated for, formatted `"YYYY-M"` (e.g. `"1403-9"`). Used as the idempotency key
+  so a re-sync never creates a second row for the same month, and a deleted row is
+  not resurrected.
+- `onboarding_completed: bool` — default `False`; set to `True` after `POST /onboarding`.
+
+`UserOut` exposes `monthly_income` and `onboarding_completed`. **`income_month_key` is
+internal and NOT part of `UserOut`.**
+
+### `/categories` behavior change
+
+After onboarding, `GET /categories` returns the caller's **own** categories (those
+with `user_id == current_user.id`) plus only the system fallback `دسته‌بندی‌نشده`.
+It no longer returns the full set of global default categories.
+
+### `GET /categories/catalog`
+
+Returns the system default categories **excluding** the fallback `دسته‌بندی‌نشده`.
+This is the pick-list for the onboarding wizard and is public to any authenticated
+user regardless of onboarding status.
+
+### `POST /onboarding`
+
+Atomic, idempotent: if `onboarding_completed` is already `True` it is a no-op (200).
+Otherwise it:
+1. Copies the picked catalog categories (by id) + any client-supplied custom categories
+   into user-owned `Category` rows.
+2. Saves `monthly_income` (normalised: `0` → `None`).
+3. Auto-adds the salary category `حقوق و دستمزد` if income is set but no income-kind
+   category was included in the picks.
+4. Sets `onboarding_completed = True`.
+
+### `POST /me/income/sync`
+
+Body: `{month_key: str, occurred_on: str}`.  
+Creates exactly one recurring income `Transaction` for the Jalali month identified by
+`month_key`. Idempotent: if `user.income_month_key == month_key` the endpoint does
+nothing and returns 200. Only updates `income_month_key` after the row is inserted.
+
+**The backend stays fully Gregorian.** The client is responsible for computing
+`month_key` (e.g. `"1403-9"`) and `occurred_on` (the Gregorian ISO date of the
+first day of that Jalali month) before calling this endpoint.
 
 ## Testing conventions
 
