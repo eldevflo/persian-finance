@@ -6,6 +6,11 @@ export function listCategories(): Promise<CategoryOut[]> {
   return apiClient<CategoryOut[]>("/categories");
 }
 
+/** List the built-in category catalog (unauthenticated-safe, used during onboarding). */
+export function listCategoryCatalog(): Promise<CategoryOut[]> {
+  return apiClient<CategoryOut[]>("/categories/catalog");
+}
+
 /** Create a new category. Returns 201 body. */
 export function createCategory(body: CreateCategoryBody): Promise<CategoryOut> {
   return apiClient<CategoryOut>("/categories", {

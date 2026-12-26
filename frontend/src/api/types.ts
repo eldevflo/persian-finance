@@ -50,6 +50,8 @@ export interface UserOut {
   display_name: string | null;
   currency: import("../lib/currency").CurrencyCode;
   theme: Theme;
+  monthly_income: number | null;
+  onboarding_completed: boolean;
 }
 
 export interface PatchMeBody {
@@ -83,6 +85,19 @@ export interface UpdateCategoryBody {
   image_key?: string;
   color_key?: string;
   kind?: CategoryKind;
+}
+
+// ─── Onboarding ────────────────────────────────────────────────────────────
+
+export interface OnboardingBody {
+  monthly_income: number | null;
+  catalog_ids: number[];
+  custom_categories: CreateCategoryBody[];
+}
+
+export interface IncomeSyncBody {
+  month_key: string;
+  occurred_on: string;
 }
 
 // ─── Transactions ──────────────────────────────────────────────────────────

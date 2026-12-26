@@ -61,6 +61,8 @@ describe("AuthProvider", () => {
       display_name: "Test User",
       currency: "IRR" as const,
       theme: "light" as const,
+      monthly_income: null,
+      onboarding_completed: false,
     };
 
     vi.mocked(authApi.login).mockResolvedValue(fakeTokenPair);
