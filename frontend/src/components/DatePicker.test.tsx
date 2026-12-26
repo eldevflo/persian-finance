@@ -53,6 +53,17 @@ describe("DatePicker", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("renders the open popover in a portal on document.body, not nested in the field wrapper", () => {
+    // Nesting the popover inside the field traps it in ancestor stacking/overflow
+    // contexts, so it paints under sibling cards and gets clipped at the viewport.
+    const { container } = render(<DatePicker value="2024-03-20" onChange={() => {}} />);
+    fireEvent.click(screen.getByText("چهارشنبه، ۱ فروردین ۱۴۰۳"));
+    const dialog = screen.getByRole("dialog");
+    const wrapper = container.firstChild as HTMLElement;
+    expect(wrapper.contains(dialog)).toBe(false);
+    expect(document.body.contains(dialog)).toBe(true);
+  });
+
   it("does not render a weekday in the field label when weekday=false", () => {
     render(<DatePicker value="2024-03-20" onChange={() => {}} weekday={false} />);
     expect(screen.getByText("۱ فروردین ۱۴۰۳")).toBeInTheDocument();

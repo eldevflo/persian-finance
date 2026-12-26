@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarDays, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -21,9 +22,17 @@ export interface DatePickerProps {
   "data-testid"?: string;
 }
 
+const PANEL_W = 272; // ≈ Calendar's w-[17rem]
+const PANEL_H = 340; // approximate height for flip/clamp decisions
+const GAP = 8;
+
 /**
  * A field that opens a Jalali calendar in a popover. Speaks ISO
  * "YYYY-MM-DD" strings (or null) so it drops into the app's date flows.
+ *
+ * The popover is portaled to document.body with fixed, viewport-clamped
+ * positioning so it is never clipped by an ancestor's overflow and never
+ * painted under sibling stacking contexts.
  */
 export default function DatePicker({
   value,
@@ -38,15 +47,49 @@ export default function DatePicker({
 }: DatePickerProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ top: number; left: number }>({
+    top: -9999,
+    left: -9999,
+  });
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const reduced = prefersReducedMotion();
+
+  // Compute fixed position from the trigger, clamped to the viewport.
+  useLayoutEffect(() => {
+    if (!open) return;
+    function place() {
+      const el = buttonRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      // Align right edges (RTL), then clamp horizontally inside the viewport.
+      let left = r.right - PANEL_W;
+      left = Math.max(GAP, Math.min(left, vw - PANEL_W - GAP));
+      // Open below; flip above when there isn't room and above has room.
+      let top = r.bottom + GAP;
+      if (top + PANEL_H > vh && r.top - GAP - PANEL_H >= 0) {
+        top = r.top - GAP - PANEL_H;
+      }
+      setPos({ top, left });
+    }
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
     function onDocMouseDown(e: MouseEvent) {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+      const target = e.target as Node;
+      const inField = buttonRef.current?.parentElement?.contains(target);
+      const inPanel = panelRef.current?.contains(target);
+      if (!inField && !inPanel) setOpen(false);
     }
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(false);
@@ -63,8 +106,9 @@ export default function DatePicker({
   const placeholderText = placeholder ?? t("datePicker.placeholder");
 
   return (
-    <div ref={rootRef} className="relative" dir="rtl">
+    <div className="relative" dir="rtl">
       <button
+        ref={buttonRef}
         type="button"
         data-testid={testId}
         disabled={disabled}
@@ -93,28 +137,34 @@ export default function DatePicker({
         )}
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            role="dialog"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
-            transition={reduced ? { duration: 0.1 } : { type: "spring", stiffness: 420, damping: 32 }}
-            className="absolute z-50 mt-2 right-0 shadow-lg"
-          >
-            <Calendar
-              value={value}
-              min={min}
-              max={max}
-              onChange={(iso) => {
-                onChange(iso);
-                setOpen(false);
-              }}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              ref={panelRef}
+              role="dialog"
+              dir="rtl"
+              style={{ position: "fixed", top: pos.top, left: pos.left, width: PANEL_W }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
+              transition={reduced ? { duration: 0.1 } : { type: "spring", stiffness: 420, damping: 32 }}
+              className="z-[60] shadow-lg"
+            >
+              <Calendar
+                value={value}
+                min={min}
+                max={max}
+                onChange={(iso) => {
+                  onChange(iso);
+                  setOpen(false);
+                }}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   );
 }
