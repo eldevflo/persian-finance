@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -5,6 +6,16 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     database_url: str = "sqlite:///./finances.db"
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_postgres_scheme(cls, v: str) -> str:
+        # Railway (and some others) emit the legacy ``postgres://`` scheme,
+        # which SQLAlchemy 2.0 rejects. Rewrite it to ``postgresql://``.
+        if v.startswith("postgres://"):
+            return "postgresql://" + v[len("postgres://") :]
+        return v
+
     # Run `alembic upgrade head` on app startup. Disabled under the test suite.
     run_migrations_on_startup: bool = True
     jwt_secret: str = "change-me-in-production"

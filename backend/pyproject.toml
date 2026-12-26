@@ -15,6 +15,7 @@ dependencies = [
     "pydantic-settings>=2.3",
     "python-jose[cryptography]>=3.3",
     "passlib[bcrypt]>=1.7",
+    "psycopg2-binary>=2.9",
 ]
 
 [project.optional-dependencies]
