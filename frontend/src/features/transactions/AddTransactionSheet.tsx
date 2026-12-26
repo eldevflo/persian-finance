@@ -1,7 +1,16 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
+import {
+  X,
+  TrendingDown,
+  TrendingUp,
+  Banknote,
+  CalendarDays,
+  FileText,
+  Tag,
+  Loader2,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/useAuth";
 import { useCategories } from "../categories/useCategories";
@@ -13,6 +22,8 @@ import CategoryPicker from "./CategoryPicker";
 import DatePicker from "../../components/DatePicker";
 import { getMotionPreset, prefersReducedMotion } from "../../motion/presets";
 import { useSound } from "../../sound/useSound";
+import mascotExpense from "../../assets/mascot/mascot-overspent-cutout.png";
+import mascotIncome from "../../assets/mascot/mascot-goal-reached-cutout.png";
 
 interface AddTransactionSheetProps {
   open: boolean;
@@ -163,7 +174,7 @@ export default function AddTransactionSheet({
             aria-hidden="true"
           />
 
-          {/* Sheet */}
+          {/* Sheet — overflow: visible so the mascot can peek above the top edge */}
           <motion.div
             key="sheet"
             role="dialog"
@@ -175,153 +186,228 @@ export default function AddTransactionSheet({
             animate={sheetPreset.animate}
             exit={reduced ? { opacity: 0 } : { y: "100%" }}
             transition={sheetPreset.transition}
-            className="fixed bottom-0 inset-x-0 z-50 bg-card rounded-t-3xl shadow-lg max-h-[90vh] overflow-y-auto"
+            className="fixed bottom-0 inset-x-0 z-50 bg-card rounded-t-3xl shadow-lg"
           >
-            {/* Handle bar */}
-            <div className="flex justify-center pt-3 pb-1">
-              <div className="w-10 h-1 rounded-full bg-muted/40" />
+            {/* Mascot — stands on the sheet's top edge, peeking above it */}
+            <div
+              className="absolute inset-x-0 top-[8%] z-10 flex justify-center pointer-events-none"
+              style={{ transform: "translateY(calc(-100% + 14px))" }}
+              aria-hidden="true"
+            >
+              {/* Idle float + spring entrance wrapper */}
+              <motion.div
+                initial={reduced ? false : { opacity: 0, scale: 0.8 }}
+                animate={
+                  reduced
+                    ? { opacity: 1 }
+                    : { opacity: 1, scale: 1, y: [0, -6, 0] }
+                }
+                transition={
+                  reduced
+                    ? { duration: 0 }
+                    : {
+                        opacity: { duration: 0.35, ease: "easeOut" },
+                        scale: { type: "spring", stiffness: 260, damping: 18 },
+                        y: {
+                          duration: 3.2,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        },
+                      }
+                }
+                className="drop-shadow-[0_14px_18px_rgba(20,8,60,0.35)]"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={kind}
+                    src={kind === "expense" ? mascotExpense : mascotIncome}
+                    alt={kind === "expense" ? "داینو نگران" : "داینو خوشحال"}
+                    data-testid="mascot-img"
+                    className="h-36 w-auto object-contain"
+                    initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
+                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                    exit={{ opacity: 0, scale: 0.8, rotate: 5 }}
+                    transition={{ duration: reduced ? 0 : 0.22, ease: "easeOut" }}
+                  />
+                </AnimatePresence>
+              </motion.div>
             </div>
 
-            <div className="px-5 pb-10 pt-2 flex flex-col gap-5">
-              {/* Title row */}
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-foreground">{title}</h2>
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  aria-label={t("addTransaction.close")}
-                  className="w-8 h-8 flex items-center justify-center rounded-full bg-muted/20 hover:bg-muted/40 transition"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+            {/* Inner scroll wrapper — owns the height constraint */}
+            <div className="max-h-[90vh] overflow-y-auto">
+              {/* Handle bar */}
+              <div className="flex justify-center pt-3 pb-1">
+                <div className="w-10 h-1 rounded-full bg-muted/40" />
               </div>
 
-              {/* Income / Expense toggle */}
-              <div
-                className="flex rounded-3xl overflow-hidden border border-border bg-background/60"
-                role="group"
-                aria-label={t("addTransaction.kind_label")}
-              >
-                <button
-                  type="button"
-                  data-testid="toggle-expense"
-                  onClick={() => handleKindChange("expense")}
-                  className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${
-                    kind === "expense"
-                      ? "bg-negative text-white"
-                      : "text-muted hover:bg-muted/10"
-                  }`}
-                >
-                  {t("addTransaction.expense")}
-                </button>
-                <button
-                  type="button"
-                  data-testid="toggle-income"
-                  onClick={() => handleKindChange("income")}
-                  className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${
-                    kind === "income"
-                      ? "bg-positive text-white"
-                      : "text-muted hover:bg-muted/10"
-                  }`}
-                >
-                  {t("addTransaction.income")}
-                </button>
-              </div>
+              <div className="px-5 pb-10 pt-2 flex flex-col gap-5">
+                {/* Title row */}
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-bold text-foreground">{title}</h2>
+                  {/* 44×44px touch target */}
+                  <button
+                    type="button"
+                    onClick={handleClose}
+                    aria-label={t("addTransaction.close")}
+                    className="w-11 h-11 flex items-center justify-center rounded-full bg-muted/20 hover:bg-muted/40 transition"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
 
-              {/* Large amount entry */}
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="amount-input"
-                  className="text-sm font-medium text-muted"
+                {/* Income / Expense toggle */}
+                <div
+                  className="flex rounded-3xl overflow-hidden border border-border bg-background/60"
+                  role="group"
+                  aria-label={t("addTransaction.kind_label")}
                 >
-                  {t("addTransaction.amount_label")}
-                </label>
-                <input
-                  id="amount-input"
-                  data-testid="amount-input"
-                  type="text"
-                  inputMode="decimal"
-                  dir="ltr"
-                  value={amountStr}
-                  onChange={(e) => setAmountStr(e.target.value)}
-                  placeholder="0"
-                  className="text-3xl font-bold text-foreground bg-background/60 border border-border rounded-3xl px-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
-                  autoComplete="off"
-                />
-              </div>
+                  <button
+                    type="button"
+                    data-testid="toggle-expense"
+                    onClick={() => handleKindChange("expense")}
+                    className={`flex-1 py-3 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${
+                      kind === "expense"
+                        ? "bg-negative text-white"
+                        : "text-muted hover:bg-muted/10"
+                    }`}
+                  >
+                    <TrendingDown className="h-4 w-4" />
+                    {t("addTransaction.expense")}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="toggle-income"
+                    onClick={() => handleKindChange("income")}
+                    className={`flex-1 py-3 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${
+                      kind === "income"
+                        ? "bg-positive text-white"
+                        : "text-muted hover:bg-muted/10"
+                    }`}
+                  >
+                    <TrendingUp className="h-4 w-4" />
+                    {t("addTransaction.income")}
+                  </button>
+                </div>
 
-              {/* Category picker */}
-              <div className="flex flex-col gap-2">
-                <span className="text-sm font-medium text-muted">
-                  {t("addTransaction.category_label")}
-                </span>
-                {catsLoading ? (
-                  <div className="flex justify-center py-4">
-                    <div className="w-6 h-6 border-2 border-accent/30 border-t-accent rounded-full animate-spin" />
-                  </div>
-                ) : (
-                  <CategoryPicker
-                    categories={categories}
-                    kind={kind}
-                    selectedId={categoryId}
-                    onSelect={setCategoryId}
+                {/* Large amount entry */}
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="amount-input"
+                    className="flex items-center gap-1.5 text-sm font-medium text-muted"
+                  >
+                    <Banknote className="h-3.5 w-3.5" />
+                    {t("addTransaction.amount_label")}
+                  </label>
+                  <input
+                    id="amount-input"
+                    data-testid="amount-input"
+                    type="text"
+                    inputMode="decimal"
+                    dir="ltr"
+                    value={amountStr}
+                    onChange={(e) => setAmountStr(e.target.value)}
+                    placeholder="0"
+                    className="text-3xl font-bold text-foreground bg-background/60 border border-border rounded-3xl px-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
+                    autoComplete="off"
                   />
+                  {user?.currency && (
+                    <p className="text-xs text-muted text-center">{user.currency}</p>
+                  )}
+                </div>
+
+                {/* Details card: category + date + note grouped visually */}
+                <div className="glass rounded-3xl p-4 flex flex-col gap-4">
+                  {/* Category picker */}
+                  <div className="flex flex-col gap-2">
+                    <span className="flex items-center gap-1.5 text-sm font-medium text-muted">
+                      <Tag className="h-3.5 w-3.5" />
+                      {t("addTransaction.category_label")}
+                    </span>
+                    {catsLoading ? (
+                      <div className="flex justify-center py-4">
+                        <div className="w-6 h-6 border-2 border-accent/30 border-t-accent rounded-full animate-spin" />
+                      </div>
+                    ) : (
+                      <CategoryPicker
+                        categories={categories}
+                        kind={kind}
+                        selectedId={categoryId}
+                        onSelect={setCategoryId}
+                      />
+                    )}
+                  </div>
+
+                  {/* Jalali date field */}
+                  <div className="flex flex-col gap-1.5">
+                    <span className="flex items-center gap-1.5 text-sm font-medium text-muted">
+                      <CalendarDays className="h-3.5 w-3.5" />
+                      {t("addTransaction.date_label")}
+                    </span>
+                    <DatePicker
+                      value={dateISO}
+                      onChange={(iso) => setDateISO(iso ?? todayISO())}
+                      clearable={false}
+                      data-testid="date-input"
+                    />
+                  </div>
+
+                  {/* Optional note */}
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="note-input"
+                      className="flex items-center gap-1.5 text-sm font-medium text-muted"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      {t("addTransaction.note_label")}
+                    </label>
+                    <input
+                      id="note-input"
+                      data-testid="note-input"
+                      type="text"
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder={t("addTransaction.note_placeholder")}
+                      className="bg-background/60 border border-border rounded-3xl px-4 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40"
+                    />
+                  </div>
+                </div>
+
+                {/* Error message */}
+                {errorMsg && (
+                  <p className="text-negative text-sm text-center" role="alert">
+                    {errorMsg}
+                  </p>
+                )}
+
+                {/* Save button */}
+                <button
+                  type="button"
+                  data-testid="save-btn"
+                  disabled={!isValidAmount || saving}
+                  onClick={handleSave}
+                  className={`w-full py-3.5 rounded-3xl font-bold text-white text-base transition-all ${
+                    isValidAmount && !saving
+                      ? "aurora glow hover:opacity-95 active:scale-[0.98]"
+                      : "bg-muted/30 cursor-not-allowed"
+                  }`}
+                >
+                  {saving ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {savingLabel}
+                    </span>
+                  ) : (
+                    saveLabel
+                  )}
+                </button>
+
+                {/* Hint shown below the disabled save button */}
+                {!isValidAmount && !saving && (
+                  <p className="text-xs text-muted text-center -mt-3">
+                    {t("addTransaction.amount_hint")}
+                  </p>
                 )}
               </div>
-
-              {/* Jalali date field */}
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium text-muted">
-                  {t("addTransaction.date_label")}
-                </span>
-                <DatePicker
-                  value={dateISO}
-                  onChange={(iso) => setDateISO(iso ?? todayISO())}
-                  clearable={false}
-                  data-testid="date-input"
-                />
-              </div>
-
-              {/* Optional note */}
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="note-input"
-                  className="text-sm font-medium text-muted"
-                >
-                  {t("addTransaction.note_label")}
-                </label>
-                <input
-                  id="note-input"
-                  data-testid="note-input"
-                  type="text"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder={t("addTransaction.note_placeholder")}
-                  className="bg-background/60 border border-border rounded-3xl px-4 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40"
-                />
-              </div>
-
-              {/* Error message */}
-              {errorMsg && (
-                <p className="text-negative text-sm text-center" role="alert">
-                  {errorMsg}
-                </p>
-              )}
-
-              {/* Save button */}
-              <button
-                type="button"
-                data-testid="save-btn"
-                disabled={!isValidAmount || saving}
-                onClick={handleSave}
-                className={`w-full py-3.5 rounded-3xl font-bold text-white text-base transition-all ${
-                  isValidAmount && !saving
-                    ? "aurora glow hover:opacity-95 active:scale-[0.98]"
-                    : "bg-muted/30 cursor-not-allowed"
-                }`}
-              >
-                {saving ? savingLabel : saveLabel}
-              </button>
             </div>
           </motion.div>
         </>

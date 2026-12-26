@@ -2,13 +2,14 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import React from "react";
 
-// ── Mock framer-motion so AnimatePresence / motion.div render immediately ──
+// ── Mock framer-motion so AnimatePresence / motion.div/img render immediately ──
 vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   motion: {
     div: ({ children, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
       <div {...props}>{children}</div>
     ),
+    img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => <img {...props} />,
   },
 }));
 
@@ -178,6 +179,21 @@ describe("AddTransactionSheet", () => {
     // Clicking disabled button should NOT call API
     fireEvent.click(saveBtn);
     expect(mockCreateTransaction).not.toHaveBeenCalled();
+  });
+
+  it("shows expense mascot (overspent) in expense mode by default", async () => {
+    render(<AddTransactionSheet open={true} onClose={vi.fn()} />);
+    await waitFor(() => expect(screen.getByTestId("mascot-img")).toBeInTheDocument());
+    const img = screen.getByTestId("mascot-img") as HTMLImageElement;
+    expect(img.src).toContain("mascot-overspent");
+  });
+
+  it("swaps to goal-reached mascot when switching to income mode", async () => {
+    render(<AddTransactionSheet open={true} onClose={vi.fn()} />);
+    await waitFor(() => expect(screen.getByTestId("mascot-img")).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId("toggle-income"));
+    const img = screen.getByTestId("mascot-img") as HTMLImageElement;
+    expect(img.src).toContain("mascot-goal-reached");
   });
 
   it("edit_mode_prefills_and_calls_update", async () => {
