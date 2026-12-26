@@ -10,7 +10,8 @@
 
 @layer base {
   html {
-    font-family: "Vazirmatn Variable", "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    font-family:
+      "Vazirmatn Variable", "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
   }
 
   body {
@@ -18,7 +19,7 @@
   }
 }
 
-/* ── Aurora spike utilities ──────────────────────────────── */
+/* ── Dyno brand utilities ──────────────────────────────── */
 @layer components {
   /* Frosted glass surface (adapts to light/dark via tokens) */
   .glass {
@@ -29,16 +30,21 @@
     backdrop-filter: blur(22px) saturate(140%);
   }
 
-  /* Aurora gradient fill (hero card, primary CTA) */
+  /* Grape gradient fill (hero header, primary CTA) */
   .aurora {
     background: var(--gradient-aurora);
+  }
+
+  /* Midnight gradient — header at night */
+  .aurora-night {
+    background: linear-gradient(155deg, #04091E 0%, #09102E 35%, #120D3C 65%, #0A0820 100%);
   }
 
   .glow {
     box-shadow: var(--glow-accent);
   }
 
-  /* Ambient radial glows behind the whole app */
+  /* Ambient radial glows (grape + tangerine) */
   .app-glow {
     position: fixed;
     inset: 0;
@@ -48,4 +54,77 @@
       radial-gradient(60% 50% at 88% -5%, var(--glow-1), transparent 70%),
       radial-gradient(55% 45% at -5% 105%, var(--glow-2), transparent 70%);
   }
+}
+
+/* ── Dyno auth stage ──────────────────────────────────── */
+/* Auth pages: purple studio world with tangerine panel + mascot */
+.dyno-stage {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+    130% 100% at 65% 0%,
+    #7347e8 0%,
+    #5b2bd1 55%,
+    #3f1c9e 100%
+  );
+}
+
+.dyno-stage-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 46%;
+  height: 100%;
+  background: linear-gradient(180deg, #ff8a2e 0%, #ff6210 100%);
+  clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
+  opacity: 0.95;
+}
+
+.dyno-mascot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  object-fit: cover;
+  filter: drop-shadow(0 20px 28px rgba(20, 8, 60, 0.4));
+  z-index: 5;
+  pointer-events: none;
+}
+
+.dyno-bubble {
+  position: absolute;
+  top: 10%;
+  left: 18px;
+  z-index: 20;
+  background: #ffffff;
+  color: rgba(119, 44, 225, 0.36);
+  padding: 11px 15px;
+  border-radius: 20px 20px 20px 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+  box-shadow: 0 12px 28px -10px rgba(20, 8, 60, 0.42);
+  max-width: 52%;
+  direction: rtl;
+  text-align: right;
+}
+
+.dyno-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  right: 14px;
+  width: 15px;
+  height: 15px;
+  background: #ffffff;
+  transform: rotate(45deg);
+  border-radius: 0 0 4px 0;
+}
+
+.dyno-bubble small {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--color-muted);
+  margin-top: 2px;
 }

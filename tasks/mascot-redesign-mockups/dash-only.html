@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+  :root{--color-background:#F4F0FC;--color-foreground:#1E1633;--color-muted:#7A7290;--color-card:#FFFFFF;--color-border:#E8E2F5;--color-positive:#16B87F;--color-negative:#E8402E;--color-accent:#5B2BD1;--color-tangerine:#FF7A1A;--gradient-aurora:linear-gradient(155deg, #4A20C0 0%, #6D3BE0 50%, #7A47E8 100%);--glow-accent:0 22px 60px -18px rgba(91,43,209,0.45);--glass-bg:rgba(255,255,255,0.60);--glass-border:rgba(255,255,255,0.85);font-family:"Vazirmatn","Tahoma",sans-serif;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+  body{background:#15121E;padding:60px 60px 72px;display:flex;gap:40px;justify-content:center;align-items:flex-start;}
+  .unit{display:flex;flex-direction:column;align-items:center;gap:16px;}
+  .caption{color:#C9C1E6;font-size:13px;font-weight:600;}
+  .caption small{display:block;color:#857CA6;font-weight:400;font-size:11px;margin-top:3px;}
+  .phone{width:390px;height:844px;border-radius:52px;background:#000;padding:11px;box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 2px #2a2440;position:relative;}
+  .screen{width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--color-background);display:flex;flex-direction:column;}
+  .notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:118px;height:28px;background:#000;border-radius:0 0 16px 16px;z-index:40;}
+  .status{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:12px;font-weight:600;z-index:35;}
+
+  /* dashboard */
+  .dash-top{background:var(--gradient-aurora);padding:60px 22px 68px;color:#fff;position:relative;border-radius:0 0 32px 32px;flex-shrink:0;}
+  .dash-top::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 80% at 80% 0%,rgba(255,255,255,0.18),transparent 60%);}
+  .hello{display:flex;align-items:center;gap:11px;position:relative;}
+  .avatar{width:46px;height:46px;border-radius:14px;overflow:hidden;background:#fff3;border:2px solid #ffffff44;flex:0 0 auto;}
+  .avatar img{width:140%;height:140%;object-fit:cover;object-position:50% 20%;margin:-12% 0 0 -20%;}
+  .hello-t small{font-size:12px;opacity:.82;}
+  .hello-t b{font-size:15px;font-weight:700;display:block;}
+  .bell{margin-inline-start:auto;width:38px;height:38px;border-radius:12px;background:#ffffff26;display:grid;place-items:center;font-size:17px;}
+  .balance{margin-top:20px;position:relative;}
+  .balance .lab{font-size:12px;opacity:.82;}
+  .balance .amt{font-size:36px;font-weight:900;letter-spacing:-1px;margin-top:3px;display:flex;align-items:baseline;gap:7px;}
+  .balance .cur{font-size:14px;font-weight:600;opacity:.82;}
+  .pills{display:flex;gap:9px;margin-top:14px;position:relative;}
+  .pill{flex:1;background:#ffffff1f;border:1px solid #ffffff2a;border-radius:14px;padding:10px 11px;}
+  .pill .k{font-size:11px;opacity:.8;}
+  .pill .v{font-size:15px;font-weight:800;margin-top:3px;}
+  .v.up{color:#8CF2C8;}.v.down{color:#FFB4AB;}
+
+  .dash-body{flex:1;padding:14px 16px 0;display:flex;flex-direction:column;gap:11px;overflow:hidden;}
+  .status-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:22px;padding:13px;display:flex;align-items:center;gap:12px;backdrop-filter:blur(14px);}
+  .status-mini{width:56px;height:56px;border-radius:15px;background:var(--color-background);overflow:hidden;flex:0 0 auto;position:relative;}
+  .status-mini img{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);height:130%;width:auto;object-fit:contain;}
+  .status-tx b{font-size:13.5px;font-weight:800;display:block;}
+  .status-tx p{font-size:11px;color:var(--color-muted);margin-top:2px;line-height:1.5;}
+  .status-bar{height:7px;border-radius:6px;background:var(--color-border);margin-top:8px;overflow:hidden;}
+  .status-bar i{display:block;height:100%;border-radius:6px;}
+
+  .sec-h{display:flex;align-items:center;justify-content:space-between;}
+  .sec-h b{font-size:13.5px;font-weight:800;}
+  .sec-h a{font-size:11.5px;color:var(--color-accent);font-weight:600;text-decoration:none;}
+  .tx-row{display:flex;align-items:center;gap:10px;background:var(--color-card);border:1px solid #F2EDFA;border-radius:15px;padding:10px 12px;}
+  .tx-ci{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:16px;flex:0 0 auto;}
+  .tx-nm b{font-size:12.5px;font-weight:700;display:block;}
+  .tx-nm small{font-size:10.5px;color:var(--color-muted);}
+  .tx-val{margin-inline-start:auto;font-size:12.5px;font-weight:800;}
+  .tx-val.neg{color:var(--color-negative);}.tx-val.pos{color:var(--color-positive);}
+
+  .tabbar{height:72px;background:#fff;border-top:1px solid #F0EAFA;display:flex;align-items:center;justify-content:space-around;padding:0 14px 10px;flex-shrink:0;}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;color:#A79FC0;}
+  .tab.on{color:var(--color-accent);}
+  .tab .ic{font-size:18px;}
+
+  /* overspent variant */
+  .screen2{background:var(--color-background);}
+</style>
+</head>
+<body>
+  <!-- Dashboard: on-track (62% spent) -->
+  <div class="unit">
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="status" style="color:#fff"><span>۹:۴۱</span><span>⬤ ⬤ ⬤</span></div>
+      <div class="dash-top">
+        <div class="hello">
+          <div class="avatar"><img src="file:///Users/elena/files/myAdvantures/finances/frontend/src/assets/mascot/mascot-on-track.png" /></div>
+          <div class="hello-t"><small>صبح بخیر 👋</small><b>آرش عزیز</b></div>
+          <div class="bell">🔔</div>
+        </div>
+        <div class="balance">
+          <div class="lab">موجودی خالص · آذر ۱۴۰۴</div>
+          <div class="amt">۱۲٬۴۸۰٬۰۰۰<span class="cur">تومان</span></div>
+        </div>
+        <div class="pills">
+          <div class="pill"><div class="k">↗ درآمد</div><div class="v up">۱۸٬۰۰۰٬۰۰۰</div></div>
+          <div class="pill"><div class="k">↘ هزینه</div><div class="v down">۵٬۵۲۰٬۰۰۰</div></div>
+        </div>
+      </div>
+      <div class="dash-body">
+        <div class="status-card">
+          <div class="status-mini"><img src="file:///Users/elena/files/myAdvantures/finances/frontend/src/assets/mascot/mascot-on-track.png" /></div>
+          <div class="status-tx" style="flex:1;min-width:0">
+            <b>روی ریلی! 🎯</b>
+            <p>عالی پیش می‌ری این ماه.</p>
+            <div class="status-bar"><i style="width:62%;background:var(--color-positive)"></i></div>
+          </div>
+        </div>
+        <div class="sec-h"><b>تراکنش‌های اخیر</b><a>همه</a></div>
+        <div class="tx-row"><div class="tx-ci" style="background:#FFF1DE">🍔</div><div class="tx-nm"><b>رستوران</b><small>امروز</small></div><div class="tx-val neg">−۲۸۵٬۰۰۰</div></div>
+        <div class="tx-row"><div class="tx-ci" style="background:#E7F8F1">💼</div><div class="tx-nm"><b>حقوق</b><small>۱ آذر</small></div><div class="tx-val pos">+۱۸٬۰۰۰٬۰۰۰</div></div>
+        <div class="tx-row"><div class="tx-ci" style="background:#F3ECFF">🚕</div><div class="tx-nm"><b>حمل‌ونقل</b><small>دیروز</small></div><div class="tx-val neg">−۹۰٬۰۰۰</div></div>
+      </div>
+      <div class="tabbar">
+        <div class="tab on"><span class="ic">🏠</span>خانه</div>
+        <div class="tab"><span class="ic">📊</span>تحلیل</div>
+        <div class="tab"><span class="ic">🧾</span>تراکنش‌ها</div>
+        <div class="tab"><span class="ic">⚙️</span>تنظیمات</div>
+      </div>
+    </div></div>
+    <div class="caption">داشبورد · روی ریل (۶۲٪)<small>داینو آرام · نوار سبز</small></div>
+  </div>
+
+  <!-- Dashboard: overspent (90% spent) -->
+  <div class="unit">
+    <div class="phone"><div class="screen screen2">
+      <div class="notch"></div>
+      <div class="status" style="color:#fff"><span>۹:۴۱</span><span>⬤ ⬤ ⬤</span></div>
+      <div class="dash-top">
+        <div class="hello">
+          <div class="avatar"><img src="file:///Users/elena/files/myAdvantures/finances/frontend/src/assets/mascot/mascot-overspent.png" /></div>
+          <div class="hello-t"><small>عصر بخیر 👋</small><b>آرش عزیز</b></div>
+          <div class="bell">🔔</div>
+        </div>
+        <div class="balance">
+          <div class="lab">موجودی خالص · آذر ۱۴۰۴</div>
+          <div class="amt">۱٬۸۰۰٬۰۰۰<span class="cur">تومان</span></div>
+        </div>
+        <div class="pills">
+          <div class="pill"><div class="k">↗ درآمد</div><div class="v up">۱۸٬۰۰۰٬۰۰۰</div></div>
+          <div class="pill"><div class="k">↘ هزینه</div><div class="v down">۱۶٬۲۰۰٬۰۰۰</div></div>
+        </div>
+      </div>
+      <div class="dash-body">
+        <div class="status-card">
+          <div class="status-mini"><img src="file:///Users/elena/files/myAdvantures/finances/frontend/src/assets/mascot/mascot-overspent.png" /></div>
+          <div class="status-tx" style="flex:1;min-width:0">
+            <b>مراقب باش 🧾</b>
+            <p>هزینه‌ها داره زیاد می‌شه.</p>
+            <div class="status-bar"><i style="width:90%;background:var(--color-negative)"></i></div>
+          </div>
+        </div>
+        <div class="sec-h"><b>تراکنش‌های اخیر</b><a>همه</a></div>
+        <div class="tx-row"><div class="tx-ci" style="background:#FFF1DE">🛍️</div><div class="tx-nm"><b>خرید آنلاین</b><small>امروز</small></div><div class="tx-val neg">−۳٬۲۰۰٬۰۰۰</div></div>
+        <div class="tx-row"><div class="tx-ci" style="background:#FFF1DE">🍔</div><div class="tx-nm"><b>رستوران</b><small>دیروز</small></div><div class="tx-val neg">−۴۸۰٬۰۰۰</div></div>
+        <div class="tx-row"><div class="tx-ci" style="background:#E7F8F1">💼</div><div class="tx-nm"><b>حقوق</b><small>۱ آذر</small></div><div class="tx-val pos">+۱۸٬۰۰۰٬۰۰۰</div></div>
+      </div>
+      <div class="tabbar">
+        <div class="tab on"><span class="ic">🏠</span>خانه</div>
+        <div class="tab"><span class="ic">📊</span>تحلیل</div>
+        <div class="tab"><span class="ic">🧾</span>تراکنش‌ها</div>
+        <div class="tab"><span class="ic">⚙️</span>تنظیمات</div>
+      </div>
+    </div></div>
+    <div class="caption">داشبورد · هشدار (۹۰٪)<small>داینو نگران · نوار قرمز</small></div>
+  </div>
+</body>
+</html>

@@ -1,33 +1,34 @@
-/* Design tokens — Aurora (SPIKE / throwaway) — light and dark */
+/* Design tokens — Dyno brand — light and dark */
 
 :root {
   /* ── Surfaces ─────────────────────────────── */
-  --color-background: #F1F2FB;      /* soft lavender-white */
-  --color-foreground: #14151D;
-  --color-muted: #5E6378;
-  --color-card: #FFFFFF;            /* solid elevated surface (legacy cards) */
-  --color-border: #E5E6F2;
+  --color-background: #F4F0FC;      /* soft purple-tinted white */
+  --color-foreground: #1E1633;      /* purple-black (from dino's studio shadow) */
+  --color-muted: #7A7290;
+  --color-card: #FFFFFF;
+  --color-border: #E8E2F5;
 
   /* ── Semantic accent palette ─────────────── */
-  --color-positive: #1FB874;   /* income / green */
-  --color-negative: #F0516B;   /* expense / coral-red */
-  --color-accent: #7C5CFF;     /* primary accent / aurora violet */
+  --color-positive: #16B87F;        /* income / green */
+  --color-negative: #E8402E;        /* expense — dino's hoodie red */
+  --color-accent: #5B2BD1;          /* primary — grape (dino's body) */
+  --color-tangerine: #FF7A1A;       /* CTA highlight — orange studio panel */
   --color-accent-blue: #4C86FF;
-  --color-accent-yellow: #FBBF24;
+  --color-accent-yellow: #FFC53D;   /* bandana gold / coins */
   --color-accent-pink: #D452E8;
 
-  /* ── Aurora gradient (smooth) + glow ──────── */
-  --gradient-aurora: linear-gradient(155deg, #5536E6 0%, #7A58F0 48%, #6E8BFA 100%);
-  --glow-accent: 0 22px 60px -18px rgba(107, 70, 230, 0.45);
+  /* ── Grape gradient (studio world) + glow ─── */
+  --gradient-aurora: linear-gradient(155deg, #4A20C0 0%, #6D3BE0 50%, #7A47E8 100%);
+  --glow-accent: 0 22px 60px -18px rgba(91, 43, 209, 0.45);
 
   /* ── Glass ───────────────────────────────── */
   --glass-bg: rgba(255, 255, 255, 0.60);
   --glass-border: rgba(255, 255, 255, 0.85);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 
-  /* ── Ambient background glow ─────────────── */
-  --glow-1: rgba(124, 58, 237, 0.13);
-  --glow-2: rgba(56, 120, 255, 0.11);
+  /* ── Ambient background glow (grape + tangerine) */
+  --glow-1: rgba(91, 43, 209, 0.12);
+  --glow-2: rgba(255, 122, 26, 0.08);
 
   /* ── Radius tokens ─────────────────────── */
   --radius-sm: 0.25rem;
@@ -45,23 +46,24 @@
 
 [data-theme="dark"] {
   /* ── Surfaces ─────────────────────────────── */
-  --color-background: #0A0E1A;      /* deep navy-black */
-  --color-foreground: #ECEDF6;
-  --color-muted: #9FA3C0;
-  --color-card: #141A2B;            /* solid elevated surface (legacy cards) */
-  --color-border: #242B42;
+  --color-background: #0A0518;      /* deep purple-black */
+  --color-foreground: #EDE8FA;
+  --color-muted: #9B93B8;
+  --color-card: #130D24;
+  --color-border: #261C40;
 
   /* ── Semantic accent palette (saturated for dark legibility) */
-  --color-positive: #35D896;
-  --color-negative: #FF6B82;
-  --color-accent: #9D7BFF;
+  --color-positive: #2DD4A0;
+  --color-negative: #FF6B5A;
+  --color-accent: #8B6BE8;
+  --color-tangerine: #FF8C2E;
   --color-accent-blue: #6BA0FF;
-  --color-accent-yellow: #FCD34D;
+  --color-accent-yellow: #FFD166;
   --color-accent-pink: #E879F9;
 
-  /* ── Aurora gradient (smooth) + glow ──────── */
-  --gradient-aurora: linear-gradient(155deg, #5536E6 0%, #7A58F0 48%, #6E8BFA 100%);
-  --glow-accent: 0 26px 70px -20px rgba(107, 70, 230, 0.6);
+  /* ── Grape gradient + glow ──────────────── */
+  --gradient-aurora: linear-gradient(155deg, #4A20C0 0%, #6D3BE0 50%, #7A47E8 100%);
+  --glow-accent: 0 26px 70px -20px rgba(91, 43, 209, 0.65);
 
   /* ── Glass ───────────────────────────────── */
   --glass-bg: rgba(255, 255, 255, 0.055);
@@ -69,10 +71,10 @@
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
   /* ── Ambient background glow ─────────────── */
-  --glow-1: rgba(124, 58, 237, 0.28);
-  --glow-2: rgba(56, 120, 255, 0.22);
+  --glow-1: rgba(91, 43, 209, 0.30);
+  --glow-2: rgba(255, 122, 26, 0.14);
 
-  /* ── Shadows (darker environments need more contrast) */
+  /* ── Shadows ─────────────────────────────── */
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.30), 0 1px 2px -1px rgb(0 0 0 / 0.20);
   --shadow-md: 0 4px 16px 0 rgb(0 0 0 / 0.40), 0 2px 4px -1px rgb(0 0 0 / 0.25);
   --shadow-lg: 0 8px 32px 0 rgb(0 0 0 / 0.50), 0 4px 8px -2px rgb(0 0 0 / 0.30);

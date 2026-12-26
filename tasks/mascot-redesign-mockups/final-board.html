@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+
+  /* ── Exact tokens from the new tokens.css ── */
+  :root {
+    --color-background: #F4F0FC;
+    --color-foreground: #1E1633;
+    --color-muted: #7A7290;
+    --color-card: #FFFFFF;
+    --color-border: #E8E2F5;
+    --color-positive: #16B87F;
+    --color-negative: #E8402E;
+    --color-accent: #5B2BD1;
+    --color-tangerine: #FF7A1A;
+    --color-accent-yellow: #FFC53D;
+    --gradient-aurora: linear-gradient(155deg, #4A20C0 0%, #6D3BE0 50%, #7A47E8 100%);
+    --glow-accent: 0 22px 60px -18px rgba(91,43,209,0.45);
+    --shadow-md: 0 4px 16px 0 rgb(0 0 0 / 0.08), 0 2px 4px -1px rgb(0 0 0 / 0.04);
+    --shadow-lg: 0 8px 32px 0 rgb(0 0 0 / 0.10), 0 4px 8px -2px rgb(0 0 0 / 0.06);
+    --glass-bg: rgba(255,255,255,0.60);
+    --glass-border: rgba(255,255,255,0.85);
+    font-family: "Vazirmatn", "Tahoma", sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+  body{
+    background:#15121E;
+    background-image:radial-gradient(1200px 600px at 50% -10%, #241a3a 0%, #15121E 60%);
+    padding:60px 48px 72px;
+    color:var(--color-foreground);
+  }
+  .board-head{max-width:1800px;margin:0 auto 46px;text-align:center;color:#EDE8FA;font-family:"Vazirmatn";}
+  .board-head h1{font-size:28px;font-weight:800;letter-spacing:-.5px;}
+  .board-head p{margin-top:10px;font-size:14px;color:#9B93B8;}
+  .row{display:flex;gap:36px;justify-content:center;align-items:flex-start;flex-wrap:wrap;max-width:1800px;margin:0 auto;}
+
+  .unit{display:flex;flex-direction:column;align-items:center;gap:16px;}
+  .caption{color:#C9C1E6;font-size:13px;font-weight:600;}
+  .caption small{display:block;color:#857CA6;font-weight:400;font-size:11px;margin-top:3px;}
+
+  .phone{width:390px;height:844px;border-radius:52px;background:#000;padding:11px;box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 2px #2a2440;position:relative;}
+  .screen{width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--color-background);position:relative;display:flex;flex-direction:column;}
+  .notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:118px;height:28px;background:#000;border-radius:0 0 16px 16px;z-index:40;}
+  .status{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:12px;font-weight:600;z-index:35;}
+
+  /* ── DYNO AUTH STAGE (matches exact CSS) ── */
+  .dyno-stage{position:relative;overflow:hidden;background:radial-gradient(130% 100% at 65% 0%, #7347E8 0%, #5B2BD1 55%, #3F1C9E 100%);flex-shrink:0;}
+  .dyno-stage-panel{position:absolute;top:0;right:0;width:46%;height:100%;background:linear-gradient(180deg,#FF8A2E 0%,#FF6210 100%);clip-path:polygon(22% 0,100% 0,100% 100%,0 100%);opacity:.95;}
+  .dyno-mascot{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:90%;width:auto;object-fit:contain;filter:drop-shadow(0 20px 28px rgba(20,8,60,.4));z-index:5;pointer-events:none;}
+  .dyno-bubble{position:absolute;top:22%;right:18px;z-index:20;background:#fff;color:var(--color-foreground);padding:11px 15px;border-radius:20px 20px 20px 6px;font-size:13px;font-weight:700;line-height:1.55;box-shadow:0 12px 28px -10px rgba(20,8,60,.42);max-width:52%;direction:rtl;text-align:right;}
+  .dyno-bubble::after{content:"";position:absolute;bottom:-8px;right:14px;width:15px;height:15px;background:#fff;transform:rotate(45deg);border-radius:0 0 4px 0;}
+  .dyno-bubble small{display:block;font-weight:400;font-size:11px;color:var(--color-muted);margin-top:2px;}
+
+  /* ── FORM CARD ── */
+  .form-card{position:relative;z-index:10;margin-top:-24px;background:var(--color-card);border-radius:40px 40px 0 0;flex:1;padding:28px 24px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 -16px 36px -22px rgba(40,10,90,.18);}
+  .form-card h1{font-size:23px;font-weight:800;letter-spacing:-.4px;}
+  .form-card .sub{font-size:12.5px;color:var(--color-muted);margin-top:-7px;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:12.5px;font-weight:600;color:#4A4260;}
+  .input-row{height:50px;border-radius:14px;border:1.5px solid var(--color-border);background:rgba(244,240,252,.6);padding:0 14px;display:flex;align-items:center;font-size:14px;color:var(--color-muted);}
+  .input-row.focus{border-color:var(--color-accent);box-shadow:0 0 0 3px rgba(91,43,209,.14);}
+  .btn-grape{height:52px;border-radius:2rem;background:var(--gradient-aurora);color:#fff;font-size:16px;font-weight:800;display:grid;place-items:center;box-shadow:var(--glow-accent);margin-top:4px;}
+  .btn-tangerine{height:52px;border-radius:2rem;background:var(--color-tangerine);color:#fff;font-size:16px;font-weight:800;display:grid;place-items:center;box-shadow:0 16px 30px -10px rgba(255,122,26,.5);margin-top:4px;}
+  .link-row{text-align:center;font-size:13px;color:var(--color-muted);margin-top:auto;}
+  .link-row a{color:var(--color-accent);font-weight:700;text-decoration:none;}
+  .divider{display:flex;align-items:center;gap:10px;color:#C0B8D5;font-size:12px;}
+  .divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--color-border);}
+
+  /* ── OTP boxes ── */
+  .otp-row{display:flex;gap:8px;direction:ltr;justify-content:center;}
+  .otp-box{width:44px;height:52px;border-radius:12px;border:1.5px solid var(--color-border);background:rgba(244,240,252,.6);display:grid;place-items:center;font-size:22px;font-weight:800;}
+  .otp-box.on{border-color:var(--color-accent);box-shadow:0 0 0 3px rgba(91,43,209,.14);}
+  .otp-box.empty{color:#C0B8D5;}
+
+  /* ── DASHBOARD ── */
+  .dash-top{background:var(--gradient-aurora);padding:60px 22px 68px;color:#fff;position:relative;border-radius:0 0 32px 32px;}
+  .dash-top::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 80% at 80% 0%,rgba(255,255,255,0.18),transparent 60%);}
+  .hello{display:flex;align-items:center;gap:11px;position:relative;}
+  .avatar{width:46px;height:46px;border-radius:14px;overflow:hidden;background:#fff3;border:2px solid #ffffff44;flex:0 0 auto;}
+  .avatar img{width:140%;height:140%;object-fit:cover;object-position:50% 20%;margin:-12% 0 0 -20%;}
+  .hello-t small{font-size:12px;opacity:.82;font-weight:400;}
+  .hello-t b{font-size:15px;font-weight:700;display:block;}
+  .bell{margin-inline-start:auto;width:38px;height:38px;border-radius:12px;background:#ffffff26;display:grid;place-items:center;font-size:17px;}
+  .balance{margin-top:20px;position:relative;}
+  .balance .lab{font-size:12px;opacity:.82;}
+  .balance .amt{font-size:36px;font-weight:900;letter-spacing:-1px;margin-top:3px;display:flex;align-items:baseline;gap:7px;}
+  .balance .cur{font-size:14px;font-weight:600;opacity:.82;}
+  .pills{display:flex;gap:9px;margin-top:14px;position:relative;}
+  .pill{flex:1;background:#ffffff1f;border:1px solid #ffffff2a;border-radius:14px;padding:10px 11px;}
+  .pill .k{font-size:11px;opacity:.8;display:flex;align-items:center;gap:4px;}
+  .pill .v{font-size:15px;font-weight:800;margin-top:3px;}
+  .v.up{color:#8CF2C8;}.v.down{color:#FFB4AB;}
+
+  .dash-body{flex:1;padding:16px 18px 0;display:flex;flex-direction:column;gap:12px;overflow:hidden;}
+
+  /* Mascot status card */
+  .status-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:24px;padding:14px;display:flex;align-items:center;gap:13px;}
+  .status-mini{width:58px;height:58px;border-radius:16px;background:var(--color-background);overflow:hidden;flex:0 0 auto;position:relative;}
+  .status-mini img{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);height:130%;width:auto;object-fit:contain;}
+  .status-tx b{font-size:14px;font-weight:800;display:block;}
+  .status-tx p{font-size:11.5px;color:var(--color-muted);margin-top:2px;line-height:1.5;}
+  .status-bar{height:7px;border-radius:6px;background:var(--color-border);margin-top:8px;overflow:hidden;}
+  .status-bar i{display:block;height:100%;width:62%;border-radius:6px;background:var(--color-positive);}
+
+  .sec-h{display:flex;align-items:center;justify-content:space-between;}
+  .sec-h b{font-size:14px;font-weight:800;}
+  .sec-h a{font-size:12px;color:var(--color-accent);font-weight:600;text-decoration:none;}
+  .tx-row{display:flex;align-items:center;gap:11px;background:var(--color-card);border:1px solid #F2EDFA;border-radius:16px;padding:11px 13px;}
+  .tx-ci{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:17px;flex:0 0 auto;}
+  .tx-nm b{font-size:13px;font-weight:700;display:block;}
+  .tx-nm small{font-size:11px;color:var(--color-muted);}
+  .tx-val{margin-inline-start:auto;font-size:13px;font-weight:800;}
+  .tx-val.neg{color:var(--color-negative);}.tx-val.pos{color:var(--color-positive);}
+
+  .tabbar{height:76px;background:#fff;border-top:1px solid #F0EAFA;display:flex;align-items:center;justify-content:space-around;padding:0 16px 12px;}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#A79FC0;}
+  .tab.on{color:var(--color-accent);}
+  .tab .ic{font-size:19px;}
+</style>
+</head>
+<body>
+  <div class="board-head">
+    <h1>طرح جدید اپ مالی — پیاده‌سازی واقعی</h1>
+    <p>tokens updated · MascotStage component · reactive Home card · 137 tests passing · tsc clean</p>
+  </div>
+
+  <div class="row">
+
+    <!-- LOGIN -->
+    <div class="unit">
+      <div class="phone"><div class="screen">
+        <div class="notch"></div>
+        <div class="status" style="color:#fff"><span>۹:۴۱</span><span>⬤ ⬤ ⬤</span></div>
+        <div class="dyno-stage" style="height:46vh">
+          <div class="dyno-stage-panel"></div>
+          <img class="dyno-mascot" src="file:///Users/elena/files/myAdvantures/finances/frontend/src/assets/mascot/mascot-welcome.png" />
+          <div class="dyno-bubble">!سلام، خوش برگشتی<small>بزن بریم سراغ حساب و کتاب</small></div>
+        </div>
+        <div class="form-card">
+          <div><h1>ورود</h1><div class="sub">به حسابت وارد شو</div></div>
+          <div class="field"><label>ایمیل یا شماره تلفن</label><div class="input-row">example@mail.com</div></div>
+          <div class="field"><label>رمز عبور</label><div class="input-row focus">••••••••</div></div>
+          <div class="btn-grape">ورود</div>
+          <div class="divider">یا</div>
+          <div class="link-row"><a>ورود با کد یک‌بار مصرف</a></div>
+          <div class="link-row" style="margin-top:0">حساب نداری؟ <a>ثبت‌نام کن</a></div>
+        </div>
+      </div></div>
+      <div class="caption">ورود (Login)<small>داینوی خوش‌آمدگو · پالت گِرِیپ+نارنجی</small></div>
+    </div>
+
+    <!-- OTP -->
+    <div class="unit">
+      <div class="phone"><div class="screen">
+        <div class="notch"></div>
+        <div class="status" style="color:#fff"><span>۹:۴۱</span><span>⬤ ⬤ ⬤</span></div>
+        <div class="dyno-stage" style="height:46vh">
+          <div class="dyno-stage-panel"></div>
+          <img class="dyno-mascot" src="file:///Users/elena/files/myAdvantures/finances/frontend/src/assets/mascot/mascot-planning.png" />
+          <div class="dyno-bubble">با شماره‌ات وارد شو<small>شماره‌ات رو وارد کن</small></div>
+        </div>
+        <div class="form-card">
+          <div><h1>ورود با کد</h1><div class="sub">شماره‌ات رو وارد کن</div></div>
+          <div class="field"><label>شماره تلفن</label><div class="input-row focus">۰۹۱۲···</div></div>
+          <div class="btn-tangerine">دریافت کد</div>
+          <div class="link-row" style="margin-top:auto"><a>ورود با رمز عبور</a></div>
+        </div>
+      </div></div>
+      <div class="caption">OTP — مرحله ۱<small>پوز «برنامه‌ریزی» · دکمه نارنجی</small></div>
+    </div>
+
+    <!-- OTP STEP 2 -->
+    <div class="unit">
+      <div class="phone"><div class="screen">
+        <div class="notch"></div>
+        <div class="status" style="color:#fff"><span>۹:۴۱</span><span>⬤ ⬤ ⬤</span></div>
+        <div class="dyno-stage" style="height:46vh">
+          <div class="dyno-stage-panel"></div>
+          <img class="dyno-mascot" src="file:///Users/elena/files/myAdvantures/finances/frontend/src/assets/mascot/mascot-saving.png" />
+          <div class="dyno-bubble">کد رو برات فرستادم 📱<small>کد پیامک‌شده رو وارد کن</small></div>
+        </div>
+        <div class="form-card">
+          <div><h1>ورود با کد</h1><div class="sub">کد ارسال شد به شماره‌ات</div></div>
+          <div class="otp-row"><span class="otp-box on">۴</span><span class="otp-box">۲</span><span class="otp-box">۸</span><span class="otp-box empty">۰</span><span class="otp-box empty">۰</span><span class="otp-box empty">۰</span></div>
+          <div class="btn-grape">تایید</div>
+          <div class="link-row" style="margin-top:auto"><a>ورود با رمز عبور</a></div>
+        </div>
+      </div></div>
+      <div class="caption">OTP — مرحله ۲<small>پوز «پس‌انداز» وقتی کد می‌رسد</small></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="unit">
+      <div class="phone"><div class="screen">
+        <div class="notch"></div>
+        <div class="status" style="color:#fff"><span>۹:۴۱</span><span>⬤ ⬤ ⬤</span></div>
+        <div class="dyno-stage" style="height:46vh">
+          <div class="dyno-stage-panel"></div>
+          <img class="dyno-mascot" src="file:///Users/elena/files/myAdvantures/finances/frontend/src/assets/mascot/mascot-goal-reached.png" />
+          <div class="dyno-bubble">!بزن بریم 🎉<small>شروع سفر مالیِ تو</small></div>
+        </div>
+        <div class="form-card" style="gap:11px;padding-top:24px">
+          <div><h1>ثبت‌نام</h1></div>
+          <div class="field"><label>نام نمایشی (اختیاری)</label><div class="input-row">مثلاً آرش</div></div>
+          <div class="field"><label>شماره تلفن (اختیاری)</label><div class="input-row">۰۹۱۲···</div></div>
+          <div class="field"><label>رمز عبور</label><div class="input-row focus">••••••••</div></div>
+          <div class="btn-grape">ساختن حساب</div>
+          <div class="link-row" style="margin-top:auto">حساب داری؟ <a>وارد شو</a></div>
+        </div>
+      </div></div>
+      <div class="caption">ثبت‌نام (Register)<small>پوز «هدف محقق» · شروع سفر</small></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="unit">
+      <div class="phone"><div class="screen">
+        <div class="notch"></div>
+        <div class="status" style="color:#fff"><span>۹:۴۱</span><span>⬤ ⬤ ⬤</span></div>
+        <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;background:var(--color-background);">
+          <div class="dash-top">
+            <div class="hello">
+              <div class="avatar"><img src="file:///Users/elena/files/myAdvantures/finances/frontend/src/assets/mascot/mascot-on-track.png" /></div>
+              <div class="hello-t"><small>صبح بخیر 👋</small><b>آرش عزیز</b></div>
+              <div class="bell">🔔</div>
+            </div>
+            <div class="balance">
+              <div class="lab">موجودی خالص · آذر ۱۴۰۴</div>
+              <div class="amt">۱۲٬۴۸۰٬۰۰۰<span class="cur">تومان</span></div>
+            </div>
+            <div class="pills">
+              <div class="pill"><div class="k">↗ درآمد</div><div class="v up">۱۸٬۰۰۰٬۰۰۰</div></div>
+              <div class="pill"><div class="k">↘ هزینه</div><div class="v down">۵٬۵۲۰٬۰۰۰</div></div>
+            </div>
+          </div>
+          <div class="dash-body">
+            <!-- Mascot status card (62% spent → on-track) -->
+            <div class="status-card">
+              <div class="status-mini"><img src="file:///Users/elena/files/myAdvantures/finances/frontend/src/assets/mascot/mascot-on-track.png" /></div>
+              <div class="status-tx" style="flex:1;min-width:0">
+                <b>روی ریلی! 🎯</b>
+                <p>عالی پیش می‌ری این ماه.</p>
+                <div class="status-bar"><i></i></div>
+              </div>
+            </div>
+            <div class="sec-h"><b>تراکنش‌های اخیر</b><a>همه</a></div>
+            <div class="tx-row"><div class="tx-ci" style="background:#FFF1DE">🍔</div><div class="tx-nm"><b>رستوران</b><small>امروز ۱۳:۲۰</small></div><div class="tx-val neg">−۲۸۵٬۰۰۰</div></div>
+            <div class="tx-row"><div class="tx-ci" style="background:#E7F8F1">💼</div><div class="tx-nm"><b>حقوق</b><small>۱ آذر</small></div><div class="tx-val pos">+۱۸٬۰۰۰٬۰۰۰</div></div>
+            <div class="tx-row"><div class="tx-ci" style="background:#F3ECFF">🚕</div><div class="tx-nm"><b>حمل‌ونقل</b><small>دیروز</small></div><div class="tx-val neg">−۹۰٬۰۰۰</div></div>
+          </div>
+          <div class="tabbar">
+            <div class="tab on"><span class="ic">🏠</span>خانه</div>
+            <div class="tab"><span class="ic">📊</span>تحلیل</div>
+            <div class="tab"><span class="ic">🧾</span>تراکنش‌ها</div>
+            <div class="tab"><span class="ic">⚙️</span>تنظیمات</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="caption">داشبورد (Home)<small>داینو واکنش به بودجه · کارت وضعیت</small></div>
+    </div>
+
+  </div>
+</body>
+</html>

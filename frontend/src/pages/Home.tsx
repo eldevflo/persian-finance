@@ -6,11 +6,16 @@ import {
   Eye,
   EyeOff,
   Settings,
-  Hand,
   ArrowUpRight,
   ArrowDownRight,
   Plus,
 } from "lucide-react";
+import HeaderParticles from "../components/HeaderParticles";
+import mascotWelcome from "../assets/mascot/mascot-welcome.png";
+import mascotOnTrack from "../assets/mascot/mascot-on-track.png";
+import mascotSaving from "../assets/mascot/mascot-saving.png";
+import mascotOverspent from "../assets/mascot/mascot-overspent.png";
+import mascotEmptyWallet from "../assets/mascot/mascot-empty-wallet.png";
 import { toJalaali, toGregorian } from "jalaali-js";
 import { useSummary } from "../features/summary/useSummary";
 import SpendingDonut from "../features/summary/SpendingDonut";
@@ -20,8 +25,33 @@ import { syncIncome } from "../api/onboarding";
 import { useAuth } from "../auth/useAuth";
 import { formatMoney } from "../lib/currency";
 import { toJalali, jalaliMonthKey, formatJalaliMonth } from "../lib/dates";
-import { prefersReducedMotion } from "../motion/presets";
 import type { TransactionOut } from "../api/types";
+
+interface MascotStatus {
+  src: string;
+  alt: string;
+  title: string;
+  body: string;
+  /** 0–1 progress ratio for the spend bar */
+  ratio: number;
+}
+
+function getMascotStatus(income: number, expense: number): MascotStatus {
+  const ratio = income > 0 ? Math.min(expense / income, 1) : expense > 0 ? 1 : 0;
+  if (income === 0 && expense === 0) {
+    return { src: mascotOnTrack, alt: "داینو آرام", title: "ماه تازه‌ای شروع شد!", body: "اولین تراکنش ماهت رو ثبت کن.", ratio: 0 };
+  }
+  if (expense >= income && income > 0) {
+    return { src: mascotEmptyWallet, alt: "داینو کیف پول خالی", title: "بودجه ماه تموم شد!", body: "وقته مرور هزینه‌هاست.", ratio: 1 };
+  }
+  if (ratio > 0.8) {
+    return { src: mascotOverspent, alt: "داینو نگران", title: "مراقب باش 🧾", body: "هزینه‌ها داره زیاد می‌شه.", ratio };
+  }
+  if (ratio > 0.5) {
+    return { src: mascotSaving, alt: "داینو در حال پس‌انداز", title: "داری خوب مدیریت می‌کنی", body: "نیمی از بودجه مصرف شده.", ratio };
+  }
+  return { src: mascotOnTrack, alt: "داینو روی ریل", title: "روی ریلی! 🎯", body: "عالی پیش می‌ری این ماه.", ratio };
+}
 
 /** Time-of-day Persian greeting. */
 function greeting(): string {
@@ -64,8 +94,8 @@ export default function Home() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const currency = user?.currency ?? "IRR";
+  const isNightTime = (() => { const h = new Date().getHours(); return h >= 20 || h < 5; })();
   const [hidden, setHidden] = useState(false);
-  const reduced = prefersReducedMotion();
   const navigate = useNavigate();
 
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -149,8 +179,9 @@ export default function Home() {
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 260, damping: 28 }}
-        className="aurora glow relative overflow-hidden rounded-b-3xl px-5 pt-12 pb-7 text-white"
+        className={`${isNightTime ? "aurora-night" : "aurora"} glow relative overflow-hidden rounded-b-3xl px-5 pt-12 pb-7 text-white`}
       >
+        <HeaderParticles />
         {/* soft inner highlight */}
         <div
           className="pointer-events-none absolute inset-0 opacity-60"
@@ -164,16 +195,16 @@ export default function Home() {
         {/* top row: greeting (over the header) + controls */}
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <motion.div
-              initial={reduced ? false : { rotate: 0 }}
-              animate={reduced ? {} : { rotate: [0, 16, -8, 14, 0] }}
-              transition={{ duration: 1.1, delay: 0.35, ease: "easeInOut" }}
-              style={{ transformOrigin: "70% 80%" }}
-              className="h-11 w-11 rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-sm flex items-center justify-center"
+            <div
+              className="h-11 w-11 rounded-2xl overflow-hidden bg-white/15 ring-1 ring-white/25 relative flex-shrink-0"
               aria-hidden="true"
             >
-              <Hand className="h-6 w-6" />
-            </motion.div>
+              <img
+                src={mascotWelcome}
+                alt=""
+                className="absolute  left-1/2 -translate-x-1/2 h-[160%] w-auto object-cover w-full "
+              />
+            </div>
             <div className="flex flex-col leading-tight">
               <span className="text-xs text-white/75">{greeting()}</span>
               <span className="text-base font-bold">
@@ -275,6 +306,41 @@ export default function Home() {
 
       {/* Padded content below the header */}
       <div className="px-4 flex flex-col gap-5">
+        {/* Dyno mascot status card — reacts to current spending ratio */}
+        {summary && (() => {
+          const status = getMascotStatus(summary.income, summary.expense);
+          return (
+            <div className="glass rounded-3xl p-4 flex items-center gap-4">
+              <div className="relative w-16 h-16 flex-shrink-0 rounded-2xl overflow-hidden bg-background">
+                <img
+                  src={status.src}
+                  alt={status.alt}
+                  className="absolute -bottom-4 left-1/2 -translate-x-1/2 h-[130%] w-auto object-cover w-full "
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-foreground leading-tight">{status.title}</p>
+                <p className="text-xs text-muted mt-0.5">{status.body}</p>
+                {summary.income > 0 && (
+                  <div className="mt-2 h-1.5 rounded-full bg-border overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-700"
+                      style={{
+                        width: `${Math.round(status.ratio * 100)}%`,
+                        background: status.ratio > 0.8
+                          ? "var(--color-negative)"
+                          : status.ratio > 0.5
+                          ? "var(--color-accent-yellow)"
+                          : "var(--color-positive)",
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Quick actions */}
         <div className="grid grid-cols-2 gap-3">
           <button

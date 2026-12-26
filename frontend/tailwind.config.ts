@@ -20,6 +20,7 @@ const config: Config = {
         "accent-blue": "var(--color-accent-blue)",
         "accent-yellow": "var(--color-accent-yellow)",
         "accent-pink": "var(--color-accent-pink)",
+        tangerine: "var(--color-tangerine)",
       },
       borderRadius: {
         xl: "var(--radius-xl, 1.5rem)",
