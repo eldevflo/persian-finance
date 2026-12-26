@@ -14,7 +14,10 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
 
 - Deps in `frontend/node_modules`. Work from `frontend/`:
   - Dev: `npm run dev` (Vite, default origin http://localhost:5173).
-  - Tests: `npx vitest run` (Vitest 3 + React Testing Library, jsdom).
+  - Tests: `npx vitest run` (Vitest 3 + React Testing Library, jsdom). **Run it
+    from `frontend/`** — running from the repo root picks up a different Vitest
+    with a Node (non-jsdom) env and every render fails with `document is not
+    defined`.
   - Typecheck: `npx tsc --noEmit`. Build: `npm run build`.
 - Backend expected at `http://localhost:8000` (override with `VITE_API_URL`).
   The backend enables CORS for `localhost:5173` / `127.0.0.1:5173`.
@@ -36,8 +39,19 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   `ThemeProvider.tsx`, `useTheme()` → `{theme,setTheme,resolved}` (light|dark|
   system; localStorage `finance-theme`).
 - `lib/` — `currency.ts` (`CurrencyCode`, `CURRENCIES`, `formatMoney`, `toMinor`,
-  `fromMinor`), `dates.ts` (`toJalali`, `jalaliMonthKey`, `formatJalaliMonth`,
-  `toPersianDigits`) via `jalaali-js`.
+  `fromMinor`), `dates.ts` via `jalaali-js`: display/format (`toJalali`,
+  `jalaliMonthKey`, `formatJalaliMonth`, `formatJalaliLong`, `toPersianDigits`),
+  conversion (`toJalaliParts`, `jalaliToISO`, `jalaliMonthLength`,
+  `jalaliWeekdayIndex`, `todayISO`), and name arrays (`JALALI_MONTH_NAMES`,
+  `JALALI_WEEKDAYS_SHORT/LONG`, Saturday-first). All conversion is pure integer
+  y/m/d math — only `jalaliWeekdayIndex` touches a `Date`, built from local
+  components to read a weekday (never parse an ISO string as a UTC instant).
+- `components/` — shared, feature-agnostic UI. `Calendar.tsx` (Jalali month grid,
+  Saturday-first, dimmed Fridays, today ring, RTL nav; ISO in/out) and
+  `DatePicker.tsx` (default export: field + framer-motion popover holding
+  `Calendar`, closes on Escape/outside-click). Both speak ISO `"YYYY-MM-DD"`
+  strings (or `null`), not JS `Date`. `DatePicker` props: `value`, `onChange`,
+  `placeholder`, `clearable`, `weekday`, `min`, `max`, `disabled`, `data-testid`.
 - `app/` — `Router.tsx` (public `/login`,`/register`,`/otp`; protected `/`,
   `/transactions`,`/insights`,`/settings`), `RequireAuth.tsx`, `AppShell.tsx`
   (RTL layout, nav, "+" trigger wired to the add sheet), `BottomNav.tsx`.
@@ -63,7 +77,10 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   `toMinor(input, currency)` (handles Persian digits). Never show raw Latin-digit
   numbers — use the formatters / `toPersianDigits`.
 - **Dates: store Gregorian, show Jalali.** Send `occurred_on` as Gregorian ISO to
-  the API; display with `toJalali`; bucket/group with `jalaliMonthKey`.
+  the API; display with `toJalali`/`formatJalaliLong`; bucket/group with
+  `jalaliMonthKey`. **Never use a native `<input type="date">`** (it renders a
+  Gregorian picker) — use `components/DatePicker` for all date entry; for a range,
+  compose two (`from`/`to`, wiring `min`/`max` to each other).
 - **Design tokens, not raw colors.** Use `bg-background`, `bg-card`,
   `text-foreground`, `text-muted`, `text-positive` (income/green),
   `text-negative` (expense/coral), `bg-accent`, `shadow-md`, `rounded-3xl`. They
