@@ -4,6 +4,7 @@
  */
 import { useTranslation } from "react-i18next";
 import type { CategoryOut, ListTransactionsQuery } from "../../api/types";
+import DatePicker from "../../components/DatePicker";
 
 interface TransactionFiltersProps {
   categories: CategoryOut[];
@@ -29,24 +30,22 @@ export default function TransactionFilters({
     onFilterChange(updated);
   }
 
-  function handleFromChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const val = e.target.value;
+  function handleFromChange(iso: string | null) {
     const updated: ListTransactionsQuery = { ...filters };
-    if (val === "") {
+    if (iso === null) {
       delete updated.from;
     } else {
-      updated.from = val;
+      updated.from = iso;
     }
     onFilterChange(updated);
   }
 
-  function handleToChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const val = e.target.value;
+  function handleToChange(iso: string | null) {
     const updated: ListTransactionsQuery = { ...filters };
-    if (val === "") {
+    if (iso === null) {
       delete updated.to;
     } else {
-      updated.to = val;
+      updated.to = iso;
     }
     onFilterChange(updated);
   }
@@ -82,31 +81,27 @@ export default function TransactionFilters({
 
       {/* Date from */}
       <div className="flex flex-col gap-1 flex-1 min-w-[140px]">
-        <label htmlFor="filter-from" className="text-xs font-medium text-muted">
+        <span className="text-xs font-medium text-muted">
           {t("transactions.filter_from")}
-        </label>
-        <input
-          id="filter-from"
-          data-testid="filter-from"
-          type="date"
-          value={filters.from ?? ""}
+        </span>
+        <DatePicker
+          value={filters.from ?? null}
           onChange={handleFromChange}
-          className="bg-background/60 border border-border rounded-xl px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-accent"
+          max={filters.to}
+          data-testid="filter-from"
         />
       </div>
 
       {/* Date to */}
       <div className="flex flex-col gap-1 flex-1 min-w-[140px]">
-        <label htmlFor="filter-to" className="text-xs font-medium text-muted">
+        <span className="text-xs font-medium text-muted">
           {t("transactions.filter_to")}
-        </label>
-        <input
-          id="filter-to"
-          data-testid="filter-to"
-          type="date"
-          value={filters.to ?? ""}
+        </span>
+        <DatePicker
+          value={filters.to ?? null}
           onChange={handleToChange}
-          className="bg-background/60 border border-border rounded-xl px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-accent"
+          min={filters.from}
+          data-testid="filter-to"
         />
       </div>
     </div>
