@@ -5,7 +5,7 @@ import { useAuth } from "../auth/useAuth";
 import { ApiError } from "../api/client";
 import { Field, Input } from "../components/Input";
 import MascotStage from "../components/MascotStage";
-import mascotGoalReached from "../assets/mascot/mascot-goal-reached.png";
+import mascotGoalReached from "../assets/mascot/moneo-goal-reached.png";
 
 export default function Register() {
   const { t } = useTranslation();

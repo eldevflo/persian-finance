@@ -185,7 +185,7 @@ describe("AddTransactionSheet", () => {
     render(<AddTransactionSheet open={true} onClose={vi.fn()} />);
     await waitFor(() => expect(screen.getByTestId("mascot-img")).toBeInTheDocument());
     const img = screen.getByTestId("mascot-img") as HTMLImageElement;
-    expect(img.src).toContain("mascot-overspent");
+    expect(img.src).toContain("moneo-overspent");
   });
 
   it("swaps to goal-reached mascot when switching to income mode", async () => {
@@ -193,7 +193,7 @@ describe("AddTransactionSheet", () => {
     await waitFor(() => expect(screen.getByTestId("mascot-img")).toBeInTheDocument());
     fireEvent.click(screen.getByTestId("toggle-income"));
     const img = screen.getByTestId("mascot-img") as HTMLImageElement;
-    expect(img.src).toContain("mascot-goal-reached");
+    expect(img.src).toContain("moneo-goal-reached");
   });
 
   it("edit_mode_prefills_and_calls_update", async () => {

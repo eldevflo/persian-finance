@@ -1,7 +1,7 @@
-import mascotOnTrack from "../../assets/mascot/mascot-on-track.png";
-import mascotSaving from "../../assets/mascot/mascot-saving.png";
-import mascotOverspent from "../../assets/mascot/mascot-overspent.png";
-import mascotEmptyWallet from "../../assets/mascot/mascot-empty-wallet.png";
+import mascotOnTrack from "../../assets/mascot/moneo-on-track.png";
+import mascotSaving from "../../assets/mascot/moneo-saving.png";
+import mascotOverspent from "../../assets/mascot/moneo-overspent.png";
+import mascotEmptyWallet from "../../assets/mascot/moneo-empty-wallet.png";
 
 interface MascotStatus {
   src: string;

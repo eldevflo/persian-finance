@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["apple-touch-icon.png"],
       manifest: {
-        name: "مدیریت مالی دینو",
-        short_name: "دینو",
+        name: "Moneo",
+        short_name: "Moneo",
         description: "مدیریت هوشمند مالی شخصی",
         lang: "fa",
         dir: "rtl",

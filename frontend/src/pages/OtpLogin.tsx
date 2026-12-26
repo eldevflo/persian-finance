@@ -5,8 +5,8 @@ import { useAuth } from "../auth/useAuth";
 import { ApiError } from "../api/client";
 import { Field, Input } from "../components/Input";
 import MascotStage from "../components/MascotStage";
-import mascotPlanning from "../assets/mascot/mascot-planning.png";
-import mascotSaving from "../assets/mascot/mascot-saving.png";
+import mascotPlanning from "../assets/mascot/moneo-planning.png";
+import mascotSaving from "../assets/mascot/moneo-saving.png";
 
 type Step = "phone" | "code";
 

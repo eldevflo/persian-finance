@@ -22,8 +22,8 @@ import CategoryPicker from "./CategoryPicker";
 import DatePicker from "../../components/DatePicker";
 import { getMotionPreset, prefersReducedMotion } from "../../motion/presets";
 import { useSound } from "../../sound/useSound";
-import mascotExpense from "../../assets/mascot/mascot-overspent-cutout.png";
-import mascotIncome from "../../assets/mascot/mascot-goal-reached-cutout.png";
+import mascotExpense from "../../assets/mascot/moneo-overspent-cutout.png";
+import mascotIncome from "../../assets/mascot/moneo-goal-reached-cutout.png";
 
 interface AddTransactionSheetProps {
   open: boolean;

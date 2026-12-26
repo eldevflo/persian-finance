@@ -5,7 +5,7 @@ import { useAuth } from "../auth/useAuth";
 import { ApiError } from "../api/client";
 import { Field, Input } from "../components/Input";
 import MascotStage from "../components/MascotStage";
-import mascotWelcome from "../assets/mascot/mascot-welcome.png";
+import mascotWelcome from "../assets/mascot/moneo-welcome.png";
 
 export default function Login() {
   const { t } = useTranslation();

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Settings, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import HeaderParticles from "../../components/HeaderParticles";
-import mascotWelcome from "../../assets/mascot/mascot-welcome.png";
+import mascotWelcome from "../../assets/mascot/moneo-welcome.png";
 import type { SummaryOut } from "../../api/types";
 
 function greeting(): string {
