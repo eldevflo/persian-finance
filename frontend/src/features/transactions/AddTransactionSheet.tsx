@@ -6,9 +6,10 @@ import { useAuth } from "../../auth/useAuth";
 import { useCategories } from "../categories/useCategories";
 import { createTransaction, updateTransaction } from "../../api/transactions";
 import { toMinor, fromMinor } from "../../lib/currency";
-import { toJalali } from "../../lib/dates";
+import { todayISO } from "../../lib/dates";
 import type { CategoryKind, TransactionOut } from "../../api/types";
 import CategoryPicker from "./CategoryPicker";
+import DatePicker from "../../components/DatePicker";
 import { getMotionPreset, prefersReducedMotion } from "../../motion/presets";
 import { useSound } from "../../sound/useSound";
 
@@ -22,15 +23,6 @@ interface AddTransactionSheetProps {
    * (Reusing onCreated for both modes keeps the caller simple.)
    */
   onCreated?: (txn: TransactionOut) => void;
-}
-
-/** Today's date as ISO string YYYY-MM-DD */
-function todayISO(): string {
-  const now = new Date();
-  const yyyy = now.getFullYear();
-  const mm = String(now.getMonth() + 1).padStart(2, "0");
-  const dd = String(now.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
 }
 
 export default function AddTransactionSheet({
@@ -284,20 +276,12 @@ export default function AddTransactionSheet({
                 >
                   {t("addTransaction.date_label")}
                 </label>
-                <div className="relative">
-                  <input
-                    id="date-input"
-                    data-testid="date-input"
-                    type="date"
-                    value={dateISO}
-                    onChange={(e) => setDateISO(e.target.value)}
-                    className="w-full bg-background/60 border border-border rounded-3xl px-4 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-accent"
-                  />
-                  {/* Display Jalali date as overlay hint */}
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted text-sm pointer-events-none select-none">
-                    {toJalali(dateISO)}
-                  </span>
-                </div>
+                <DatePicker
+                  value={dateISO}
+                  onChange={(iso) => setDateISO(iso ?? todayISO())}
+                  clearable={false}
+                  data-testid="date-input"
+                />
               </div>
 
               {/* Optional note */}

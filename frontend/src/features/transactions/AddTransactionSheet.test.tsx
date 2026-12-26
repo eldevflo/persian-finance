@@ -55,6 +55,7 @@ vi.mock("../../api/categories", () => ({
 }));
 
 import AddTransactionSheet from "./AddTransactionSheet";
+import { toJalaliParts, jalaliToISO, todayISO } from "../../lib/dates";
 
 const MOCK_CATEGORIES = [
   { id: 1, user_id: 1, name: "غذا", image_key: "food", color_key: "green", kind: "expense" as const },
@@ -115,6 +116,29 @@ describe("AddTransactionSheet", () => {
     });
 
     expect(onCreated).toHaveBeenCalled();
+  });
+
+  it("picks occurred_on via the Jalali date picker", async () => {
+    render(<AddTransactionSheet open={true} onClose={vi.fn()} onCreated={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("amount-input")).toBeInTheDocument();
+    });
+    fireEvent.change(screen.getByTestId("amount-input"), { target: { value: "5" } });
+
+    // Open the date picker and select day 1 of the current Jalali month
+    fireEvent.click(screen.getByTestId("date-input"));
+    fireEvent.click(await screen.findByRole("gridcell", { name: /^۱ / }));
+
+    fireEvent.click(screen.getByTestId("save-btn"));
+
+    const { jy, jm } = toJalaliParts(todayISO());
+    const expectedISO = jalaliToISO(jy, jm, 1);
+    await waitFor(() => {
+      expect(mockCreateTransaction).toHaveBeenCalledWith(
+        expect.objectContaining({ occurred_on: expectedISO }),
+      );
+    });
   });
 
   it("blocks_zero_or_negative_amount", async () => {
