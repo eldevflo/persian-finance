@@ -108,7 +108,9 @@ def onboard(
             )
 
     # 4. Persist income and flag.
-    current_user.monthly_income = body.monthly_income
+    # Normalise: treat 0 and None identically as "no income" so storage,
+    # salary auto-add (step 3), and the Home screen are all consistent.
+    current_user.monthly_income = body.monthly_income or None
     current_user.onboarding_completed = True
     db.commit()
     db.refresh(current_user)
