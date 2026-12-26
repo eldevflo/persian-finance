@@ -25,7 +25,6 @@ services:
       # Auto-generated strong secret, kept out of the repo.
       - key: JWT_SECRET
         generateValue: true
-      # Set manually once the Vercel frontend URL is known (Task 5),
-      # as a JSON array, e.g. ["https://<app>.vercel.app"].
+      # Allowed browser origin(s) for the frontend, as a JSON array.
       - key: CORS_ORIGINS
-        sync: false
+        value: '["https://persian-finance.vercel.app"]'
