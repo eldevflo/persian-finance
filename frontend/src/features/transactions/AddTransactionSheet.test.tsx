@@ -141,6 +141,20 @@ describe("AddTransactionSheet", () => {
     });
   });
 
+  it("portals the sheet to document.body so page stacking contexts can't bury it", async () => {
+    // Rendered inside a page's stacking context (e.g. <main class="relative z-10">),
+    // a non-portaled fixed sheet is trapped below the root-level bottom nav.
+    const { container } = render(
+      <div data-testid="host">
+        <AddTransactionSheet open={true} onClose={vi.fn()} />
+      </div>,
+    );
+    await waitFor(() => expect(screen.getByTestId("amount-input")).toBeInTheDocument());
+    const dialog = screen.getByRole("dialog");
+    const host = container.firstChild as HTMLElement;
+    expect(host.contains(dialog)).toBe(false);
+  });
+
   it("blocks_zero_or_negative_amount", async () => {
     const onClose = vi.fn();
 

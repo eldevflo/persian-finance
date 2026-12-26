@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -146,7 +147,7 @@ export default function AddTransactionSheet({
     ? t("addTransaction.saving_edit")
     : t("addTransaction.saving");
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <>
@@ -270,12 +271,9 @@ export default function AddTransactionSheet({
 
               {/* Jalali date field */}
               <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="date-input"
-                  className="text-sm font-medium text-muted"
-                >
+                <span className="text-sm font-medium text-muted">
                   {t("addTransaction.date_label")}
-                </label>
+                </span>
                 <DatePicker
                   value={dateISO}
                   onChange={(iso) => setDateISO(iso ?? todayISO())}
@@ -328,6 +326,7 @@ export default function AddTransactionSheet({
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
