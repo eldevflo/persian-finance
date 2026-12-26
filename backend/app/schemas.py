@@ -40,6 +40,8 @@ class UserOut(BaseModel):
     display_name: str | None
     currency: str
     theme: str
+    monthly_income: int | None
+    onboarding_completed: bool
 
     model_config = {"from_attributes": True}
 

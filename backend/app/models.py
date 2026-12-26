@@ -41,6 +41,11 @@ class User(Base):
         default=lambda: datetime.datetime.now(datetime.UTC),
         server_default=func.now(),
     )
+    monthly_income: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    income_month_key: Mapped[str | None] = mapped_column(String, nullable=True)
+    onboarding_completed: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
 
     categories: Mapped[list["Category"]] = relationship("Category", back_populates="user")
     transactions: Mapped[list["Transaction"]] = relationship("Transaction", back_populates="user")

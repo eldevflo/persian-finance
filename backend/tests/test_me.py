@@ -9,6 +9,19 @@ def _register(client, email="user@example.com", password="password123"):
     return resp.json()["access_token"]
 
 
+def _register_and_token(client: object, email: str, password: str = "Secret123!") -> str:
+    resp = client.post(
+        "/auth/register",
+        json={"email": email, "password": password},
+    )
+    assert resp.status_code in (200, 201), resp.text
+    return resp.json()["access_token"]
+
+
+def _auth(token: str) -> dict:
+    return {"Authorization": f"Bearer {token}"}
+
+
 def test_me_requires_auth_401(client):
     """GET /me without a token must return 401."""
     resp = client.get("/me")
@@ -51,3 +64,12 @@ def test_patch_me_rejects_invalid_currency_422(client):
         headers={"Authorization": f"Bearer {token}"},
     )
     assert resp.status_code == 422
+
+
+def test_me_includes_onboarding_fields_defaults(client):
+    token = _register_and_token(client, "onb@example.com")
+    resp = client.get("/me", headers=_auth(token))
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["onboarding_completed"] is False
+    assert body["monthly_income"] is None
