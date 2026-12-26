@@ -126,3 +126,42 @@ def test_onboarding_custom_categories_are_created(client):
     assert len(custom) == 1, "custom category 'سفر' should appear exactly once"
     assert custom[0]["user_id"] is not None, "custom category must be user-owned"
     assert custom[0]["kind"] == "expense"
+
+
+# ---------------------------------------------------------------------------
+# Task 4: POST /me/income/sync
+# ---------------------------------------------------------------------------
+
+def test_income_sync_creates_one_row_then_noops(client):
+    token = _register_and_token(client, "s1@example.com")
+    client.post("/onboarding", headers=_auth(token), json={
+        "monthly_income": 12345, "catalog_ids": [], "custom_categories": [],
+    })
+    payload = {"month_key": "1404-10", "occurred_on": "2025-12-22"}
+    client.post("/me/income/sync", headers=_auth(token), json=payload)
+    client.post("/me/income/sync", headers=_auth(token), json=payload)
+    txns = client.get("/transactions", headers=_auth(token)).json()["items"]
+    income = [t for t in txns if t["type"] == "income"]
+    assert len(income) == 1 and income[0]["amount"] == 12345
+
+def test_income_sync_noop_when_income_unset(client):
+    token = _register_and_token(client, "s2@example.com")
+    client.post("/onboarding", headers=_auth(token), json={
+        "monthly_income": None, "catalog_ids": [], "custom_categories": [],
+    })
+    client.post("/me/income/sync", headers=_auth(token),
+                json={"month_key": "1404-10", "occurred_on": "2025-12-22"})
+    txns = client.get("/transactions", headers=_auth(token)).json()["items"]
+    assert txns == []
+
+def test_income_sync_does_not_resurrect_deleted_row(client):
+    token = _register_and_token(client, "s3@example.com")
+    client.post("/onboarding", headers=_auth(token), json={
+        "monthly_income": 500, "catalog_ids": [], "custom_categories": [],
+    })
+    payload = {"month_key": "1404-10", "occurred_on": "2025-12-22"}
+    client.post("/me/income/sync", headers=_auth(token), json=payload)
+    tid = client.get("/transactions", headers=_auth(token)).json()["items"][0]["id"]
+    client.delete(f"/transactions/{tid}", headers=_auth(token))
+    client.post("/me/income/sync", headers=_auth(token), json=payload)
+    assert client.get("/transactions", headers=_auth(token)).json()["items"] == []

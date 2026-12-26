@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.deps import get_current_user
-from app.models import Category, User
-from app.schemas import MeUpdate, OnboardingIn, UserOut
+from app.models import Category, Transaction, User
+from app.schemas import IncomeSyncIn, MeUpdate, OnboardingIn, UserOut
 
 router = APIRouter(tags=["users"])
 
@@ -114,4 +114,38 @@ def onboard(
     current_user.onboarding_completed = True
     db.commit()
     db.refresh(current_user)
+    return current_user
+
+
+@router.post("/me/income/sync", response_model=UserOut)
+def income_sync(
+    body: IncomeSyncIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """Idempotently generate the recurring monthly income transaction.
+
+    Creates ONE income Transaction for the given month_key if the user has a
+    monthly_income set and has not yet had a transaction recorded for that
+    month_key.  Keyed off ``income_month_key``, not row existence — deleting
+    the generated transaction does NOT cause it to be recreated.
+    """
+    if current_user.monthly_income and current_user.income_month_key != body.month_key:
+        # Find the user's first income-kind category, if any.
+        income_cat = (
+            db.query(Category)
+            .filter(Category.user_id == current_user.id, Category.kind == "income")
+            .first()
+        )
+        txn = Transaction(
+            user_id=current_user.id,
+            type="income",
+            amount=current_user.monthly_income,
+            occurred_on=body.occurred_on,
+            category_id=income_cat.id if income_cat is not None else None,
+        )
+        db.add(txn)
+        current_user.income_month_key = body.month_key
+        db.commit()
+        db.refresh(current_user)
     return current_user

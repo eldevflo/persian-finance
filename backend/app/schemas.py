@@ -101,6 +101,11 @@ class OnboardingIn(BaseModel):
     custom_categories: list[CategoryCreate] = []
 
 
+class IncomeSyncIn(BaseModel):
+    month_key: str
+    occurred_on: datetime.date
+
+
 # ---------------------------------------------------------------------------
 # Transaction schemas
 # ---------------------------------------------------------------------------
