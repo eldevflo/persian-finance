@@ -63,6 +63,11 @@ describe("Login page", () => {
     });
   });
 
+  it("renders_login_illustration", () => {
+    render(<Login />);
+    expect(screen.getByRole("img", { name: /.+/ })).toBeInTheDocument();
+  });
+
   it("shows_error_on_invalid_credentials", async () => {
     mockLogin.mockRejectedValue(new ApiError(401, "اطلاعات وارد شده اشتباه است", "Unauthorized"));
 
