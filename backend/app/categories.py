@@ -39,15 +39,28 @@ def _get_uncategorized(db: Session) -> Category:
 # ---------------------------------------------------------------------------
 
 
+@router.get("/catalog", response_model=list[CategoryOut])
+def list_catalog(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[Category]:
+    """Return system default categories excluding the fallback 'دسته‌بندی‌نشده'."""
+    return (
+        db.query(Category)
+        .filter(Category.user_id.is_(None), Category.name != "دسته‌بندی‌نشده")
+        .all()
+    )
+
+
 @router.get("", response_model=list[CategoryOut])
 def list_categories(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[Category]:
-    """Return system default categories plus the caller's own categories."""
-    system = db.query(Category).filter(Category.user_id.is_(None)).all()
+    """Return the caller's own categories plus the system fallback only."""
+    fallback = _get_uncategorized(db)
     own = db.query(Category).filter(Category.user_id == current_user.id).all()
-    return system + own
+    return own + [fallback]
 
 
 @router.post("", response_model=CategoryOut, status_code=status.HTTP_201_CREATED)

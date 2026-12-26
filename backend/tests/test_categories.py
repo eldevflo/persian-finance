@@ -37,26 +37,22 @@ def seeded_defaults(db_session):
 # Tests
 # ---------------------------------------------------------------------------
 
-def test_list_returns_seeded_defaults(client):
-    """GET /categories returns at least the system default categories."""
-    token = _register_and_token(client, "listtest@example.com")
+def test_list_returns_only_fallback_for_new_user(client):
+    token = _register_and_token(client, "scoped@example.com")
     resp = client.get("/categories", headers=_auth(token))
     assert resp.status_code == 200
-    data = resp.json()
-    names = [c["name"] for c in data]
-    # Must include the uncategorized fallback
-    assert "دسته‌بندی‌نشده" in names
-    # Must include several defaults
-    for expected in ["خرید مواد غذایی", "رستوران و کافه", "حمل‌ونقل"]:
-        assert expected in names, f"Expected '{expected}' in category names"
-    # All returned categories have the right shape
-    for cat in data:
-        assert "id" in cat
-        assert "name" in cat
-        assert "image_key" in cat
-        assert "color_key" in cat
-        assert "kind" in cat
-        assert cat["kind"] in ("income", "expense")
+    names = [c["name"] for c in resp.json()]
+    assert names == ["دسته‌بندی‌نشده"]  # fallback only; no global defaults
+
+
+def test_catalog_returns_defaults_without_fallback(client):
+    token = _register_and_token(client, "catalog@example.com")
+    resp = client.get("/categories/catalog", headers=_auth(token))
+    assert resp.status_code == 200
+    names = [c["name"] for c in resp.json()]
+    assert "دسته‌بندی‌نشده" not in names
+    for expected in ["خرید مواد غذایی", "حقوق و دستمزد"]:
+        assert expected in names
 
 
 def test_create_custom_category(client):
