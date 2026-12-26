@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toJalaali, toGregorian, jalaaliMonthLength } from "jalaali-js";
 import { toPersianDigits } from "../../lib/dates";
+import DatePicker from "../../components/DatePicker";
 
 interface DateRange {
   from: string;
@@ -140,28 +141,30 @@ export default function RangePicker({ value, onChange }: RangePickerProps) {
       {preset === "custom" && (
         <div className="flex flex-col gap-2 mt-1">
           <div className="flex gap-2 items-center">
-            <label className="text-xs text-muted w-16 text-right">
+            <span className="text-xs text-muted w-16 text-right">
               {t("insights.from_date")}
-            </label>
-            <input
-              type="date"
-              value={customFrom}
-              onChange={(e) => setCustomFrom(e.target.value)}
-              className="flex-1 bg-background/60 border border-border rounded-lg px-3 py-1.5 text-sm text-foreground"
-              data-testid="custom-from"
-            />
+            </span>
+            <div className="flex-1">
+              <DatePicker
+                value={customFrom || null}
+                onChange={(iso) => setCustomFrom(iso ?? "")}
+                max={customTo || undefined}
+                data-testid="custom-from"
+              />
+            </div>
           </div>
           <div className="flex gap-2 items-center">
-            <label className="text-xs text-muted w-16 text-right">
+            <span className="text-xs text-muted w-16 text-right">
               {t("insights.to_date")}
-            </label>
-            <input
-              type="date"
-              value={customTo}
-              onChange={(e) => setCustomTo(e.target.value)}
-              className="flex-1 bg-background/60 border border-border rounded-lg px-3 py-1.5 text-sm text-foreground"
-              data-testid="custom-to"
-            />
+            </span>
+            <div className="flex-1">
+              <DatePicker
+                value={customTo || null}
+                onChange={(iso) => setCustomTo(iso ?? "")}
+                min={customFrom || undefined}
+                data-testid="custom-to"
+              />
+            </div>
           </div>
           <button
             type="button"
