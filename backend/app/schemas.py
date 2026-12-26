@@ -95,6 +95,12 @@ class CategoryUpdate(BaseModel):
     kind: Literal["income", "expense"] | None = None
 
 
+class OnboardingIn(BaseModel):
+    monthly_income: int | None = None
+    catalog_ids: list[int] = []
+    custom_categories: list[CategoryCreate] = []
+
+
 # ---------------------------------------------------------------------------
 # Transaction schemas
 # ---------------------------------------------------------------------------

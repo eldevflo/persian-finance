@@ -44,10 +44,15 @@ def list_catalog(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[Category]:
-    """Return system default categories excluding the fallback 'دسته‌بندی‌نشده'."""
+    """Return system default categories excluding the fallback 'دسته‌بندی‌نشده'.
+
+    Income categories are listed before expense categories so that
+    catalog[0] is predictably an income entry (useful for onboarding).
+    """
     return (
         db.query(Category)
         .filter(Category.user_id.is_(None), Category.name != "دسته‌بندی‌نشده")
+        .order_by(Category.kind.desc(), Category.id.asc())
         .all()
     )
 
