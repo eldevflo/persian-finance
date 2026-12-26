@@ -10,6 +10,10 @@
     "reports": "گزارش‌ها",
     "settings": "تنظیمات"
   },
+  "datePicker": {
+    "placeholder": "انتخاب تاریخ",
+    "clear": "پاک کردن"
+  },
   "addTransaction": {
     "title": "تراکنش جدید",
     "close": "بستن",
