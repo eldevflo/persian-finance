@@ -47,7 +47,7 @@ export default function Login() {
         {/* Illustration panel */}
         <div
           className="flex h-[46vh] shrink-0 items-end justify-center overflow-hidden"
-          style={{ backgroundColor: "#2330E8" }}
+          style={{ backgroundColor: "#141a2b" }}
         >
           <img
             src={loginIllustration}
