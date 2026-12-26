@@ -7,6 +7,11 @@ import {
   JALALI_WEEKDAYS_SHORT,
   JALALI_WEEKDAYS_LONG,
   todayISO,
+  toJalaliParts,
+  jalaliToISO,
+  jalaliMonthLength,
+  jalaliWeekdayIndex,
+  formatJalaliLong,
 } from "./dates";
 
 const hasPersianDigits = (s: string) => /[۰-۹]/.test(s);
@@ -112,5 +117,40 @@ describe("todayISO", () => {
     const now = new Date();
     const expected = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     expect(todayISO()).toBe(expected);
+  });
+});
+
+describe("toJalaliParts / jalaliToISO", () => {
+  it("round-trips Farvardin 1, 1403 ↔ 2024-03-20", () => {
+    expect(toJalaliParts("2024-03-20")).toEqual({ jy: 1403, jm: 1, jd: 1 });
+    expect(jalaliToISO(1403, 1, 1)).toBe("2024-03-20");
+  });
+});
+
+describe("jalaliMonthLength", () => {
+  it("returns 30 for leap-year Esfand (1403) and 29 for non-leap (1404)", () => {
+    expect(jalaliMonthLength(1403, 12)).toBe(30);
+    expect(jalaliMonthLength(1404, 12)).toBe(29);
+    expect(jalaliMonthLength(1403, 1)).toBe(31);
+  });
+});
+
+describe("jalaliWeekdayIndex", () => {
+  it("is Saturday=0 .. Friday=6 (2024-03-20 is a Wednesday → 4)", () => {
+    expect(jalaliWeekdayIndex("2024-03-20")).toBe(4);
+  });
+});
+
+describe("formatJalaliLong", () => {
+  it("formats without weekday", () => {
+    expect(formatJalaliLong("2024-03-20", { weekday: false })).toBe(
+      "۱ فروردین ۱۴۰۳",
+    );
+  });
+
+  it("formats with weekday", () => {
+    expect(formatJalaliLong("2024-03-20", { weekday: true })).toBe(
+      "چهارشنبه، ۱ فروردین ۱۴۰۳",
+    );
   });
 });

@@ -13,7 +13,11 @@
  * and has been removed; jalaali-js is now a direct, first-class dependency.
  */
 
-import { toJalaali as jalaaliConvert } from "jalaali-js";
+import {
+  toJalaali as jalaaliConvert,
+  toGregorian,
+  jalaaliMonthLength,
+} from "jalaali-js";
 
 export const JALALI_MONTH_NAMES: readonly string[] = [
   "فروردین",  // 1
@@ -106,6 +110,60 @@ export function jalaliMonthKey(iso: string): string {
   const { year, month, day } = parseISO(iso);
   const { jy, jm } = jalaaliConvert(year, month, day);
   return `${jy}-${jm}`;
+}
+
+/**
+ * Convert a Gregorian ISO date (YYYY-MM-DD) to its Jalali parts.
+ */
+export function toJalaliParts(iso: string): {
+  jy: number;
+  jm: number;
+  jd: number;
+} {
+  const { year, month, day } = parseISO(iso);
+  return jalaaliConvert(year, month, day);
+}
+
+/**
+ * Convert Jalali year/month/day to a Gregorian ISO date string "YYYY-MM-DD".
+ */
+export function jalaliToISO(jy: number, jm: number, jd: number): string {
+  const { gy, gm, gd } = toGregorian(jy, jm, jd);
+  return `${gy}-${String(gm).padStart(2, "0")}-${String(gd).padStart(2, "0")}`;
+}
+
+/**
+ * Number of days in a Jalali month, accounting for leap years (Esfand 29/30).
+ */
+export function jalaliMonthLength(jy: number, jm: number): number {
+  return jalaaliMonthLength(jy, jm);
+}
+
+/**
+ * Weekday index of a Gregorian ISO date, Saturday=0 … Friday=6 (grid order).
+ * A Date is built from the local y/m/d components purely to read the weekday;
+ * the ISO string is never parsed as a UTC instant, so no timezone shift occurs.
+ */
+export function jalaliWeekdayIndex(iso: string): number {
+  const { year, month, day } = parseISO(iso);
+  const dow = new Date(year, month - 1, day).getDay(); // Sunday=0 … Saturday=6
+  return (dow + 1) % 7; // Saturday=0 … Friday=6
+}
+
+/**
+ * Human-readable long Jalali date, e.g. "چهارشنبه، ۱ فروردین ۱۴۰۳".
+ * Omit the weekday with { weekday: false } → "۱ فروردین ۱۴۰۳".
+ */
+export function formatJalaliLong(
+  iso: string,
+  opts: { weekday?: boolean } = {},
+): string {
+  const { weekday = true } = opts;
+  const { jy, jm, jd } = toJalaliParts(iso);
+  const monthName = JALALI_MONTH_NAMES[jm - 1] ?? String(jm);
+  const body = `${toPersianDigits(String(jd))} ${monthName} ${toPersianDigits(String(jy))}`;
+  if (!weekday) return body;
+  return `${JALALI_WEEKDAYS_LONG[jalaliWeekdayIndex(iso)]}، ${body}`;
 }
 
 /**
