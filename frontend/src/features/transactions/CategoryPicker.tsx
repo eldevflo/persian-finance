@@ -1,23 +1,5 @@
 import type { CategoryOut, CategoryKind } from "../../api/types";
-
-/** Map image_key to a simple emoji placeholder. */
-const IMAGE_KEY_EMOJI: Record<string, string> = {
-  food: "🍔",
-  salary: "💰",
-  transport: "🚌",
-  health: "💊",
-  entertainment: "🎮",
-  shopping: "🛍️",
-  home: "🏠",
-  education: "📚",
-  gift: "🎁",
-  travel: "✈️",
-  sport: "⚽",
-  beauty: "💄",
-  tech: "💻",
-  investment: "📈",
-  other: "📌",
-};
+import { categoryEmoji } from "../../lib/categoryIcons";
 
 /** Map color_key to a Tailwind background color class. */
 const COLOR_KEY_CLASS: Record<string, string> = {
@@ -29,6 +11,8 @@ const COLOR_KEY_CLASS: Record<string, string> = {
   orange: "bg-orange-100 text-orange-700",
   pink: "bg-pink-100 text-pink-700",
   teal: "bg-teal-100 text-teal-700",
+  brown: "bg-amber-100 text-amber-800",
+  coral: "bg-rose-100 text-rose-700",
   gray: "bg-gray-100 text-gray-700",
 };
 
@@ -62,7 +46,7 @@ export default function CategoryPicker({
       aria-label="انتخاب دسته‌بندی"
     >
       {filtered.map((cat) => {
-        const emoji = IMAGE_KEY_EMOJI[cat.image_key] ?? "📌";
+        const emoji = categoryEmoji(cat.image_key);
         const colorClass =
           COLOR_KEY_CLASS[cat.color_key] ?? "bg-gray-100 text-gray-700";
         const isSelected = cat.id === selectedId;
