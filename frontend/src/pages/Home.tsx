@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -16,6 +16,7 @@ import { useSummary } from "../features/summary/useSummary";
 import SpendingDonut from "../features/summary/SpendingDonut";
 import TrendBars from "../features/summary/TrendBars";
 import { listTransactions } from "../api/transactions";
+import { syncIncome } from "../api/onboarding";
 import { useAuth } from "../auth/useAuth";
 import { formatMoney } from "../lib/currency";
 import { toJalali, jalaliMonthKey, formatJalaliMonth } from "../lib/dates";
@@ -119,6 +120,26 @@ export default function Home() {
       window.removeEventListener("transaction-created", onTxnCreated);
   }, [reloadSummary, reloadRecent]);
 
+  // Sync monthly income transaction on mount (once per mount).
+  const incomeSyncedRef = useRef(false);
+  useEffect(() => {
+    if (incomeSyncedRef.current) return;
+    if (user?.monthly_income == null) return;
+    incomeSyncedRef.current = true;
+    syncIncome({
+      month_key: jalaliMonthKey(todayIso),
+      occurred_on: range.from,
+    })
+      .then(() => {
+        reloadSummary();
+        reloadRecent();
+      })
+      .catch(() => {
+        // Silently ignore — do not crash the page
+      });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const openAdd = () => window.dispatchEvent(new Event("open-add-transaction"));
 
   return (
@@ -197,6 +218,23 @@ export default function Home() {
             {summary ? money(summary.net) : "—"}
           </div>
         </div>
+
+        {/* Monthly income reference (only when set) */}
+        {user?.monthly_income != null && (
+          <div className="relative mt-3 flex justify-center">
+            <div className="flex items-center gap-2 rounded-2xl bg-white/10 ring-1 ring-white/15 px-3.5 py-1.5">
+              <span className="text-[11px] text-white/70">
+                {t("home.monthly_income")}
+              </span>
+              <span
+                className="text-xs font-semibold text-white/90"
+                data-testid="monthly-income"
+              >
+                {money(user.monthly_income)}
+              </span>
+            </div>
+          </div>
+        )}
 
         {/* income / expense pills */}
         <div className="relative mt-5 flex justify-center gap-3">
