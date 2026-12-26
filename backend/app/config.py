@@ -10,10 +10,14 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def _normalize_postgres_scheme(cls, v: str) -> str:
-        # Railway (and some others) emit the legacy ``postgres://`` scheme,
-        # which SQLAlchemy 2.0 rejects. Rewrite it to ``postgresql://``.
+        # Managed Postgres (Render/Railway) hands out a driverless
+        # ``postgres://`` or ``postgresql://`` URL. SQLAlchemy 2.1 defaults
+        # such URLs to psycopg (v3), but we ship psycopg2 — so pin the driver
+        # explicitly. A URL that already names a driver is left untouched.
         if v.startswith("postgres://"):
-            return "postgresql://" + v[len("postgres://") :]
+            v = "postgresql://" + v[len("postgres://") :]
+        if v.startswith("postgresql://"):
+            v = "postgresql+psycopg2://" + v[len("postgresql://") :]
         return v
 
     # Run `alembic upgrade head` on app startup. Disabled under the test suite.
