@@ -1,0 +1,31 @@
+# Render Blueprint — FastAPI backend + free Postgres.
+# Connect this repo in the Render dashboard (New > Blueprint) and Render
+# provisions both services from this file. The frontend deploys to Vercel.
+databases:
+  - name: persian-finance-db
+    plan: free
+
+services:
+  - type: web
+    name: persian-finance-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      # Wired automatically from the free Postgres above. Our config
+      # normalizes Render's legacy `postgres://` scheme to `postgresql://`.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: persian-finance-db
+          property: connectionString
+      # Auto-generated strong secret, kept out of the repo.
+      - key: JWT_SECRET
+        generateValue: true
+      # Set manually once the Vercel frontend URL is known (Task 5),
+      # as a JSON array, e.g. ["https://<app>.vercel.app"].
+      - key: CORS_ORIGINS
+        sync: false
