@@ -11,8 +11,10 @@ import { useAuth } from "../../auth/useAuth";
 import { formatMoney } from "../../lib/currency";
 import type { SummaryByCategory } from "../../api/types";
 
-/** Map a color_key to a hex color for chart slices. */
-const COLOR_MAP: Record<string, string> = {
+/** Map a color_key to a hex color for chart slices. Keys mirror the backend
+ * seed (`backend/app/seed.py`) — keep them in sync or categories fall through
+ * to the fallback palette and collide (e.g. two slices rendering the same hue). */
+export const COLOR_MAP: Record<string, string> = {
   red: "#ef4444",
   orange: "#f97316",
   yellow: "#eab308",
@@ -22,10 +24,12 @@ const COLOR_MAP: Record<string, string> = {
   indigo: "#6366f1",
   purple: "#a855f7",
   pink: "#ec4899",
+  brown: "#a16207",
+  coral: "#fb7185",
   gray: "#6b7280",
 };
 
-function sliceColor(colorKey: string, index: number): string {
+export function sliceColor(colorKey: string, index: number): string {
   if (colorKey in COLOR_MAP) return COLOR_MAP[colorKey];
   // Fallback palette for unknown keys
   const fallback = [
@@ -91,11 +95,13 @@ export default function SpendingDonut({ categories }: SpendingDonutProps) {
             contentStyle={{ direction: "rtl", fontFamily: "Vazirmatn" }}
           />
           <Legend
+            iconType="circle"
             formatter={(value) => value}
             wrapperStyle={{
               direction: "rtl",
               fontFamily: "Vazirmatn",
               fontSize: "12px",
+              paddingLeft: "4px",
             }}
           />
         </PieChart>

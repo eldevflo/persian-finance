@@ -7,6 +7,7 @@ import type { CurrencyCode } from "../lib/currency";
 import type { Theme } from "../theme/ThemeProvider";
 import { useSoundPref } from "../sound/useSoundPref";
 import ManageCategories from "../features/categories/ManageCategories";
+import { Combobox } from "../components/Combobox";
 
 const THEME_OPTIONS: { value: Theme; label: string }[] = [
   { value: "light", label: "روشن" },
@@ -50,18 +51,13 @@ export default function Settings() {
         <p className="text-sm text-muted">
           {t("settings.currency.description")}
         </p>
-        <select
+        <Combobox
           data-testid="currency-select"
-          className="border border-border rounded-xl px-3 py-2 bg-background text-foreground text-sm"
+          options={CURRENCY_OPTIONS}
           value={user?.currency ?? "IRR"}
-          onChange={(e) => handleCurrencyChange(e.target.value as CurrencyCode)}
-        >
-          {CURRENCY_OPTIONS.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => handleCurrencyChange(v as CurrencyCode)}
+          strict
+        />
         {user?.currency && (
           <p className="text-xs text-muted">
             {t("settings.currency.current")}:{" "}

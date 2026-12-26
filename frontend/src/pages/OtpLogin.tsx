@@ -1,10 +1,77 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { MessageSquareText, ShieldCheck } from "lucide-react";
 import { useAuth } from "../auth/useAuth";
 import { ApiError } from "../api/client";
+import { Field, Input } from "../components/Input";
+import { prefersReducedMotion } from "../motion/presets";
 
 type Step = "phone" | "code";
+
+/**
+ * Animated OTP motif shown at the top of the auth card.
+ * Conveys the OTP flow: an aurora badge gently floats while signal rings
+ * pulse outward (a code travelling to the phone); on the verify step the
+ * icon swaps from "message" to "shield check" to signal verification.
+ * Collapses to a static badge under prefers-reduced-motion.
+ */
+function OtpBadge({ verifying }: { verifying: boolean }) {
+  const reduced = prefersReducedMotion();
+  const Icon = verifying ? ShieldCheck : MessageSquareText;
+
+  if (reduced) {
+    return (
+      <div
+        className="aurora glow grid h-14 w-14 place-items-center rounded-3xl text-white"
+        aria-hidden="true"
+      >
+        <Icon className="h-7 w-7" strokeWidth={2} />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="relative grid h-16 w-16 place-items-center"
+      aria-hidden="true"
+    >
+      {[0, 1].map((i) => (
+        <motion.span
+          key={i}
+          className="absolute inset-0 rounded-[1.4rem] border"
+          style={{ borderColor: "var(--color-accent)" }}
+          initial={{ opacity: 0.45, scale: 0.85 }}
+          animate={{ opacity: 0, scale: 1.55 }}
+          transition={{
+            duration: 2.2,
+            repeat: Infinity,
+            ease: "easeOut",
+            delay: i * 1.1,
+          }}
+        />
+      ))}
+      <motion.div
+        className="aurora glow relative grid h-14 w-14 place-items-center rounded-3xl text-white"
+        animate={{ y: [0, -3, 0] }}
+        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={verifying ? "verify" : "send"}
+            initial={{ opacity: 0, scale: 0.6, rotate: -12 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            exit={{ opacity: 0, scale: 0.6, rotate: 12 }}
+            transition={{ type: "spring", stiffness: 500, damping: 28 }}
+          >
+            <Icon className="h-7 w-7" strokeWidth={2} />
+          </motion.span>
+        </AnimatePresence>
+      </motion.div>
+    </div>
+  );
+}
 
 export default function OtpLogin() {
   const { t } = useTranslation();
@@ -70,10 +137,7 @@ export default function OtpLogin() {
       <div className="app-glow" aria-hidden="true" />
       <div className="glass relative z-10 w-full max-w-sm rounded-3xl p-8 flex flex-col gap-6">
         <div className="flex flex-col items-center gap-2">
-          <div
-            className="aurora glow h-14 w-14 rounded-3xl"
-            aria-hidden="true"
-          />
+          <OtpBadge verifying={step === "code"} />
           <span className="text-lg font-bold text-foreground">دخل و خرج</span>
         </div>
         <h1 className="text-xl font-bold text-foreground text-center">
@@ -86,11 +150,8 @@ export default function OtpLogin() {
             className="flex flex-col gap-4"
             noValidate
           >
-            <div className="flex flex-col gap-1">
-              <label htmlFor="otp-phone" className="text-sm text-foreground">
-                {t("auth.otp.phone")}
-              </label>
-              <input
+            <Field label={t("auth.otp.phone")} htmlFor="otp-phone">
+              <Input
                 id="otp-phone"
                 data-testid="phone-input"
                 type="tel"
@@ -98,9 +159,9 @@ export default function OtpLogin() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 required
-                className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
+                className="text-right"
               />
-            </div>
+            </Field>
 
             {error && (
               <p
@@ -131,11 +192,8 @@ export default function OtpLogin() {
               {t("auth.otp.sent_hint")}
             </p>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="otp-code" className="text-sm text-foreground">
-                {t("auth.otp.code")}
-              </label>
-              <input
+            <Field label={t("auth.otp.code")} htmlFor="otp-code">
+              <Input
                 id="otp-code"
                 data-testid="code-input"
                 type="text"
@@ -144,9 +202,9 @@ export default function OtpLogin() {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 required
-                className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-center tracking-widest"
+                className="text-center tracking-widest"
               />
-            </div>
+            </Field>
 
             {error && (
               <p

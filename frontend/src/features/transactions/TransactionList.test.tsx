@@ -169,9 +169,10 @@ describe("TransactionFilters + applying_category_filter_refetches_with_param", (
       />
     );
 
-    // Find and change the category select
+    // Open the category combobox and pick "غذا" (id 10)
     const categorySelect = screen.getByTestId("filter-category");
-    fireEvent.change(categorySelect, { target: { value: "10" } });
+    fireEvent.focus(categorySelect);
+    fireEvent.mouseDown(screen.getByText("غذا"));
 
     await waitFor(() => {
       expect(onFilterChange).toHaveBeenCalledWith(

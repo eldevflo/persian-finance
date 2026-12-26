@@ -95,9 +95,10 @@ describe("Settings page", () => {
 
     render(<Settings />);
 
-    // Find the currency selector and change it to TOMAN
+    // Open the currency combobox and pick تومان
     const currencySelect = screen.getByTestId("currency-select");
-    fireEvent.change(currencySelect, { target: { value: "TOMAN" } });
+    fireEvent.focus(currencySelect);
+    fireEvent.mouseDown(screen.getByText("تومان (TOMAN)"));
 
     await waitFor(() => {
       expect(mockPatchMe).toHaveBeenCalledWith({ currency: "TOMAN" });

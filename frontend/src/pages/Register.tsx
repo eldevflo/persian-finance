@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { ApiError } from "../api/client";
+import { Field, Input } from "../components/Input";
 
 export default function Register() {
   const { t } = useTranslation();
@@ -73,59 +74,47 @@ export default function Register() {
           className="flex flex-col gap-4"
           noValidate
         >
-          <div className="flex flex-col gap-1">
-            <label htmlFor="reg-email" className="text-sm text-foreground">
-              {t("auth.register.email")}
-            </label>
-            <input
+          <Field label={t("auth.register.email")} htmlFor="reg-email">
+            <Input
               id="reg-email"
               data-testid="email-input"
               type="email"
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
+              className="text-right"
             />
-          </div>
+          </Field>
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="reg-phone" className="text-sm text-foreground">
-              {t("auth.register.phone")}
-            </label>
-            <input
+          <Field label={t("auth.register.phone")} htmlFor="reg-phone">
+            <Input
               id="reg-phone"
               data-testid="phone-input"
               type="tel"
               autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
+              className="text-right"
             />
-          </div>
+          </Field>
 
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor="reg-display-name"
-              className="text-sm text-foreground"
-            >
-              {t("auth.register.display_name")}
-            </label>
-            <input
+          <Field
+            label={t("auth.register.display_name")}
+            htmlFor="reg-display-name"
+          >
+            <Input
               id="reg-display-name"
               data-testid="display-name-input"
               type="text"
               autoComplete="name"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
+              className="text-right"
             />
-          </div>
+          </Field>
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="reg-password" className="text-sm text-foreground">
-              {t("auth.register.password")}
-            </label>
-            <input
+          <Field label={t("auth.register.password")} htmlFor="reg-password">
+            <Input
               id="reg-password"
               data-testid="password-input"
               type="password"
@@ -133,9 +122,8 @@ export default function Register() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
             />
-          </div>
+          </Field>
 
           {error && (
             <p

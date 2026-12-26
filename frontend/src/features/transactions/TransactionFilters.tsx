@@ -5,6 +5,7 @@
 import { useTranslation } from "react-i18next";
 import type { CategoryOut, ListTransactionsQuery } from "../../api/types";
 import DatePicker from "../../components/DatePicker";
+import { Combobox } from "../../components/Combobox";
 
 interface TransactionFiltersProps {
   categories: CategoryOut[];
@@ -19,8 +20,7 @@ export default function TransactionFilters({
 }: TransactionFiltersProps) {
   const { t } = useTranslation();
 
-  function handleCategoryChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    const val = e.target.value;
+  function handleCategoryChange(val: string) {
     const updated: ListTransactionsQuery = { ...filters };
     if (val === "") {
       delete updated.category_id;
@@ -63,20 +63,21 @@ export default function TransactionFilters({
         >
           {t("transactions.filter_category")}
         </label>
-        <select
+        <Combobox
           id="filter-category"
           data-testid="filter-category"
-          value={filters.category_id ?? ""}
+          value={filters.category_id != null ? String(filters.category_id) : ""}
           onChange={handleCategoryChange}
-          className="bg-background/60 border border-border rounded-xl px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-accent"
-        >
-          <option value="">{t("transactions.all_categories")}</option>
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
+          strict
+          placeholder={t("transactions.all_categories")}
+          options={[
+            { value: "", label: t("transactions.all_categories") },
+            ...categories.map((cat) => ({
+              value: String(cat.id),
+              label: cat.name,
+            })),
+          ]}
+        />
       </div>
 
       {/* Date from */}

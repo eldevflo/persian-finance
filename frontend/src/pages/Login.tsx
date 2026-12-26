@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { ApiError } from "../api/client";
 import loginIllustration from "../assets/login-illustration.png";
+import { Field, Input } from "../components/Input";
 
 export default function Login() {
   const { t } = useTranslation();
@@ -67,11 +68,11 @@ export default function Login() {
             className="flex flex-col gap-4"
             noValidate
           >
-            <div className="flex flex-col gap-1">
-              <label htmlFor="identifier" className="text-sm text-foreground">
-                {t("auth.login.identifier")}
-              </label>
-              <input
+            <Field
+              label={t("auth.login.identifier")}
+              htmlFor="identifier"
+            >
+              <Input
                 id="identifier"
                 data-testid="identifier-input"
                 type="text"
@@ -79,15 +80,12 @@ export default function Login() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 required
-                className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent text-right"
+                className="text-right"
               />
-            </div>
+            </Field>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="password" className="text-sm text-foreground">
-                {t("auth.login.password")}
-              </label>
-              <input
+            <Field label={t("auth.login.password")} htmlFor="password">
+              <Input
                 id="password"
                 data-testid="password-input"
                 type="password"
@@ -95,9 +93,8 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="rounded-xl border border-border bg-background/60 px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
               />
-            </div>
+            </Field>
 
             {error && (
               <p
