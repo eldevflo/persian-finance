@@ -143,7 +143,7 @@ describe("Home page", () => {
       expect(el).toBeInTheDocument();
 
       const expected = formatMoney(10000000, "IRR");
-      expect(el.textContent).toContain(expected.replace(/ /g, "").slice(0, 5)); // at minimum the digits are present
+      expect(el.textContent).toBe(expected);
     });
 
     it("calls syncIncome once on mount with correct month_key and occurred_on", async () => {
