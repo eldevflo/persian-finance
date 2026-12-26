@@ -6,7 +6,7 @@ export function listCategories(): Promise<CategoryOut[]> {
   return apiClient<CategoryOut[]>("/categories");
 }
 
-/** List the built-in category catalog (unauthenticated-safe, used during onboarding). */
+/** List the system default category catalog for the authenticated user — the onboarding pick-list. */
 export function listCategoryCatalog(): Promise<CategoryOut[]> {
   return apiClient<CategoryOut[]>("/categories/catalog");
 }

@@ -41,7 +41,7 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
 - `categories.py` — `/categories` CRUD + catalog endpoint. `seed.py` — `DEFAULT_CATEGORIES` +
   `seed_default_categories(db)` (idempotent); uncategorized fallback is named
   exactly `دسته‌بندی‌نشده`.
-- `onboarding.py` — `POST /onboarding` and `POST /me/income/sync` (see Onboarding & income below).
+- `users.py` — `GET`/`PATCH /me`, `POST /onboarding`, and `POST /me/income/sync` (see Onboarding & income below).
 - `transactions.py` — `/transactions` CRUD with filters + pagination.
 - `summary.py` — `GET /summary?from=&to=`.
 - `schemas.py` — all Pydantic models. Output models use
