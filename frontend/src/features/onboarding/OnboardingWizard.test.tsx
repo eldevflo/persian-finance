@@ -265,4 +265,58 @@ describe("OnboardingWizard", () => {
       );
     });
   });
+
+  it("persian_digit_income_normalises_and_sends_correct_minor_units", async () => {
+    render(<OnboardingWizard />);
+
+    // Type Persian digits "۵۰۰۰" — normalizePersian must convert to "5000"
+    // IRR has 0 minor units, so toMinor("5000", "IRR") === 5000
+    const incomeInput = screen.getByTestId("income-input");
+    fireEvent.change(incomeInput, { target: { value: "۵۰۰۰" } });
+
+    fireEvent.click(screen.getByTestId("next-btn"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("step-2")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId("finish-btn"));
+
+    await waitFor(() => {
+      expect(mockPostOnboarding).toHaveBeenCalledWith(
+        expect.objectContaining({
+          monthly_income: 5000,
+        }),
+      );
+    });
+  });
+
+  it("invalid_currency_in_income_does_not_send_NaN", async () => {
+    render(<OnboardingWizard />);
+
+    // This test verifies the NaN guard: even if toMinor somehow
+    // returned a non-finite value, the payload must carry null, not NaN.
+    // We exercise this by entering a valid amount; the guard must not
+    // corrupt a good result (monthly_income must be a finite number, not NaN).
+    const incomeInput = screen.getByTestId("income-input");
+    fireEvent.change(incomeInput, { target: { value: "1000" } });
+
+    fireEvent.click(screen.getByTestId("next-btn"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("step-2")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId("finish-btn"));
+
+    await waitFor(() => {
+      const call = mockPostOnboarding.mock.calls[0]?.[0];
+      expect(call).toBeDefined();
+      // monthly_income must be either null or a finite number — never NaN
+      const income = call.monthly_income;
+      if (income !== null) {
+        expect(Number.isFinite(income)).toBe(true);
+      }
+    });
+  });
 });

@@ -8,42 +8,7 @@ import { toMinor } from "../../lib/currency";
 import type { CategoryOut, CategoryKind, CreateCategoryBody } from "../../api/types";
 import { Input } from "../../components/Input";
 import { Combobox } from "../../components/Combobox";
-
-// ─── Preset constants (same as ManageCategories) ─────────────────────────────
-
-const COLOR_KEYS = [
-  "red",
-  "orange",
-  "yellow",
-  "green",
-  "blue",
-  "purple",
-  "pink",
-  "gray",
-];
-
-const IMAGE_KEYS = [
-  "food",
-  "transport",
-  "health",
-  "shopping",
-  "home",
-  "education",
-  "entertainment",
-  "work",
-  "other",
-];
-
-const COLOR_MAP: Record<string, string> = {
-  red: "#EF4444",
-  orange: "#F97316",
-  yellow: "#EAB308",
-  green: "#22C55E",
-  blue: "#3B82F6",
-  purple: "#A855F7",
-  pink: "#EC4899",
-  gray: "#6B7280",
-};
+import { COLOR_KEYS, IMAGE_KEYS, COLOR_MAP } from "../categories/presets";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -128,7 +93,14 @@ export default function OnboardingWizard() {
     const normalized = normalizePersian(incomeStr.trim());
     const parsed = parseFloat(normalized);
     if (normalized !== "" && !isNaN(parsed) && parsed > 0 && user?.currency) {
-      setIncomeMinor(toMinor(normalized, user.currency));
+      let minor: number | null = null;
+      try {
+        const result = toMinor(normalized, user.currency);
+        minor = Number.isFinite(result) ? result : null;
+      } catch {
+        minor = null;
+      }
+      setIncomeMinor(minor);
     } else {
       setIncomeMinor(null);
     }

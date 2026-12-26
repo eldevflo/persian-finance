@@ -7,42 +7,9 @@ import {
   deleteCategory,
 } from "../../api/categories";
 import type { CategoryOut, CategoryKind } from "../../api/types";
-
-// Preset color keys the user can pick from
-const COLOR_KEYS = [
-  "red",
-  "orange",
-  "yellow",
-  "green",
-  "blue",
-  "purple",
-  "pink",
-  "gray",
-];
-
-// Preset image/icon keys
-const IMAGE_KEYS = [
-  "food",
-  "transport",
-  "health",
-  "shopping",
-  "home",
-  "education",
-  "entertainment",
-  "work",
-  "other",
-];
-
-const COLOR_MAP: Record<string, string> = {
-  red: "#EF4444",
-  orange: "#F97316",
-  yellow: "#EAB308",
-  green: "#22C55E",
-  blue: "#3B82F6",
-  purple: "#A855F7",
-  pink: "#EC4899",
-  gray: "#6B7280",
-};
+import { Input } from "../../components/Input";
+import { Combobox } from "../../components/Combobox";
+import { COLOR_KEYS, IMAGE_KEYS, COLOR_MAP } from "./presets";
 
 interface CategoryFormState {
   name: string;
@@ -166,8 +133,8 @@ export default function ManageCategories() {
             <label className="text-sm text-muted">
               {t("settings.categories.name_label")}
             </label>
-            <input
-              className="border border-border rounded-xl px-3 py-2 bg-background/60 text-foreground text-sm"
+            <Input
+              className="text-sm"
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
               data-testid="category-name-input"
@@ -224,20 +191,16 @@ export default function ManageCategories() {
             <label className="text-sm text-muted">
               {t("settings.categories.image_label")}
             </label>
-            <select
-              className="border border-border rounded-xl px-3 py-2 bg-background/60 text-foreground text-sm"
-              value={form.image_key}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, image_key: e.target.value }))
-              }
+            <Combobox
               data-testid="category-image-select"
-            >
-              {IMAGE_KEYS.map((ik) => (
-                <option key={ik} value={ik}>
-                  {t(`settings.categories.image_${ik}`)}
-                </option>
-              ))}
-            </select>
+              value={form.image_key}
+              onChange={(v) => setForm((f) => ({ ...f, image_key: v }))}
+              strict
+              options={IMAGE_KEYS.map((ik) => ({
+                value: ik,
+                label: t(`settings.categories.image_${ik}`),
+              }))}
+            />
           </div>
 
           {formError && (
