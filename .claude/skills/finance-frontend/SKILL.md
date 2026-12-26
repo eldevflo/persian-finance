@@ -85,6 +85,16 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   `text-foreground`, `text-muted`, `text-positive` (income/green),
   `text-negative` (expense/coral), `bg-accent`, `shadow-md`, `rounded-3xl`. They
   adapt to light/dark automatically.
+- **Overlays portal to `document.body`.** Popovers, sheets, and modals must
+  `createPortal(..., document.body)` — rendered inline they get trapped in an
+  ancestor stacking context (e.g. a page's `<main class="relative z-10">` or a
+  framer-motion `motion.div`) and paint under the fixed bottom nav / get clipped.
+  `DatePicker` and `AddTransactionSheet` both portal for this reason.
+- **Category icons/colors come from `image_key`/`color_key`.** The source of
+  truth for the keys is the backend seed (`backend/app/seed.py`, e.g.
+  `fork_and_knife`, `house_key`). Resolve icons via `lib/categoryIcons`
+  (`categoryEmoji`) — don't hardcode a second map; add new keys there so both the
+  seed and user-created categories render.
 - **Motion & sound** honor user settings: use `motion/presets` (collapse to
   reduced variants under `prefers-reduced-motion`) and `useSound().play(...)`
   (silent unless the user enabled sound).
