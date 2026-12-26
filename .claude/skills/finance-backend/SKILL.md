@@ -21,6 +21,11 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
 - Migrations: `cd backend && .venv/bin/alembic upgrade head`. Add a new revision
   after model changes (current head: `0003`). Tests build the schema from
   `Base.metadata` (not alembic), so also keep migrations in sync by hand.
+- The app auto-runs `alembic upgrade head` on startup (lifespan → `db_migrate.run_migrations`,
+  using `settings.database_url`), so a running server self-updates its schema. Gated by
+  `settings.run_migrations_on_startup` (default True); conftest sets it False so the
+  hook doesn't touch the dev DB during tests. `tests/test_migrations.py` guards against
+  model/migration drift by applying the chain to a fresh DB and checking every model column.
 
 ## Layout (`backend/app/`)
 

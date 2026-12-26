@@ -5,6 +5,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     database_url: str = "sqlite:///./finances.db"
+    # Run `alembic upgrade head` on app startup. Disabled under the test suite.
+    run_migrations_on_startup: bool = True
     jwt_secret: str = "change-me-in-production"
     jwt_access_ttl_min: int = 15
     jwt_refresh_ttl_days: int = 30

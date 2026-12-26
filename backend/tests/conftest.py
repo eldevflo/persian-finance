@@ -4,10 +4,16 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.config import settings
 from app.db import Base, get_db
 from app.main import app
 
 TEST_DATABASE_URL = "sqlite://"  # in-memory SQLite
+
+# Tests build the schema with Base.metadata.create_all against an in-memory
+# DB, so the startup auto-migration (which targets the configured dev DB)
+# must not fire when the TestClient lifespan runs.
+settings.run_migrations_on_startup = False
 
 
 @pytest.fixture(scope="session")

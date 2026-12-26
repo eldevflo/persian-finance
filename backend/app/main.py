@@ -8,6 +8,7 @@ from app.auth import router as auth_router
 from app.categories import router as categories_router
 from app.config import settings
 from app.db import SessionLocal
+from app.db_migrate import run_migrations
 from app.seed import seed_default_categories
 from app.summary import router as summary_router
 from app.transactions import router as transactions_router
@@ -16,7 +17,9 @@ from app.users import router as users_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):  # noqa: ANN001
-    """Seed system-level categories on startup."""
+    """Apply pending migrations, then seed system-level categories on startup."""
+    if settings.run_migrations_on_startup:
+        run_migrations()
     db = SessionLocal()
     try:
         seed_default_categories(db)
