@@ -208,7 +208,7 @@ export default function OnboardingWizard() {
               value={incomeStr}
               onChange={(e) => setIncomeStr(e.target.value)}
               placeholder={t("onboarding.step1.income_placeholder")}
-              className="text-2xl font-bold text-foreground bg-background/60 border border-border rounded-3xl px-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
+              className="text-2xl font-bold text-foreground bg-card border border-border rounded-3xl px-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
               autoComplete="off"
             />
           </div>

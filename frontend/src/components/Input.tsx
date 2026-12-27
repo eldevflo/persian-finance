@@ -44,7 +44,7 @@ export function Input({
         grouped
           ? "bg-transparent px-0 outline-none"
           : classes(
-              "rounded-xl border border-border bg-background/60 px-3 py-2 transition-colors",
+              "rounded-xl border border-border bg-card px-3 py-2 transition-colors",
               "focus:outline-none focus:ring-2 focus:ring-accent",
               error && "border-negative",
             ),
@@ -61,7 +61,7 @@ export function Input({
     <div
       dir={dir}
       className={classes(
-        "flex w-full items-center gap-2 rounded-xl border border-border bg-background/60 px-3 py-2 transition-colors",
+        "flex w-full items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 transition-colors",
         "focus-within:ring-2 focus-within:ring-accent",
         error && "border-negative",
       )}

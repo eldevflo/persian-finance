@@ -158,7 +158,7 @@ export function Combobox({
   return (
     <div ref={root} className={`relative ${className ?? ""}`} dir="rtl">
       <div
-        className={`flex h-10 w-full items-center rounded-xl border bg-background/60 pe-2 ps-3 transition-colors focus-within:ring-2 focus-within:ring-accent ${
+        className={`flex h-10 w-full items-center rounded-xl border bg-card pe-2 ps-3 transition-colors focus-within:ring-2 focus-within:ring-accent ${
           aria["aria-invalid"] ? "border-negative/60" : "border-border"
         } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
       >

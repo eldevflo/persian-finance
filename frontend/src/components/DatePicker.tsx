@@ -115,7 +115,7 @@ export default function DatePicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-2 bg-background/60 border border-border rounded-2xl px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-accent disabled:opacity-50"
+        className="w-full flex items-center justify-between gap-2 bg-card border border-border rounded-2xl px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-accent disabled:opacity-50"
       >
         <span className={`flex items-center gap-2 min-w-0 ${label ? "" : "text-muted"}`}>
           <CalendarDays className="w-4 h-4 shrink-0 text-muted" />

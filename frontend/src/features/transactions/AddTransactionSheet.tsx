@@ -307,7 +307,7 @@ export default function AddTransactionSheet({
                     value={amountStr}
                     onChange={(e) => setAmountStr(e.target.value)}
                     placeholder="0"
-                    className="text-3xl font-bold text-foreground bg-background/60 border border-border rounded-3xl px-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
+                    className="text-3xl font-bold text-foreground bg-card border border-border rounded-3xl px-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
                     autoComplete="off"
                   />
                   {user?.currency && (
@@ -367,7 +367,7 @@ export default function AddTransactionSheet({
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder={t("addTransaction.note_placeholder")}
-                      className="bg-background/60 border border-border rounded-3xl px-4 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40"
+                      className="bg-card border border-border rounded-3xl px-4 py-2.5 text-foreground outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40"
                     />
                   </div>
                 </div>
