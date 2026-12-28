@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { groupAmount } from "./amountInput";
+import { renderHook, act } from "@testing-library/react";
+import type { ChangeEvent } from "react";
+import { groupAmount, useAmountInput } from "./amountInput";
 
 describe("groupAmount", () => {
   it("groups integers in Persian digits (0-decimal currency)", () => {
@@ -52,5 +54,43 @@ describe("groupAmount", () => {
 
   it("handles a lone decimal separator as zero-point", () => {
     expect(groupAmount(".", 2)).toEqual({ display: "۰٫", latin: "0." });
+  });
+});
+
+describe("useAmountInput", () => {
+  // Build a synthetic change event backed by a real input element whose
+  // value is `raw`, the way the browser would deliver it.
+  function changeEvent(raw: string): ChangeEvent<HTMLInputElement> {
+    const el = document.createElement("input");
+    el.value = raw;
+    return { target: el } as unknown as ChangeEvent<HTMLInputElement>;
+  }
+
+  it("starts empty", () => {
+    const { result } = renderHook(() => useAmountInput(0));
+    expect(result.current.display).toBe("");
+    expect(result.current.latin).toBe("");
+  });
+
+  it("formats on change and exposes the latin value", () => {
+    const { result } = renderHook(() => useAmountInput(0));
+    act(() => result.current.onChange(changeEvent("1000000")));
+    expect(result.current.display).toBe("۱٬۰۰۰٬۰۰۰");
+    expect(result.current.latin).toBe("1000000");
+  });
+
+  it("seeds the field from a latin value via setLatin", () => {
+    const { result } = renderHook(() => useAmountInput(0));
+    act(() => result.current.setLatin("1234"));
+    expect(result.current.display).toBe("۱٬۲۳۴");
+    expect(result.current.latin).toBe("1234");
+  });
+
+  it("clears the field when setLatin is given an empty string", () => {
+    const { result } = renderHook(() => useAmountInput(0));
+    act(() => result.current.setLatin("1234"));
+    act(() => result.current.setLatin(""));
+    expect(result.current.display).toBe("");
+    expect(result.current.latin).toBe("");
   });
 });
