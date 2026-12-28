@@ -49,6 +49,10 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   `JALALI_WEEKDAYS_SHORT/LONG`, Saturday-first). All conversion is pure integer
   y/m/d math — only `jalaliWeekdayIndex` touches a `Date`, built from local
   components to read a weekday (never parse an ISO string as a UTC instant).
+  `amountInput.ts` — `groupAmount(input, minorUnits)` (pure: Persian-digit
+  thousands grouping with `٬`/`٫`, decimal clamped to `minorUnits`, 0-decimal
+  drops the fraction; unit-tested) and the `useAmountInput(minorUnits)` hook
+  behind the amount-entry fields.
 - `components/` — shared, feature-agnostic UI. `Input.tsx` (adapted from
   vibefarsi: `Input` + `Label` + `Field` wrapper; props `startAddon`/`endAddon`/
   `error` plus native input attrs; styled with app tokens — `rounded-xl border
@@ -102,6 +106,13 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   with `formatMoney(minor, user.currency)`; parse user input with
   `toMinor(input, currency)` (handles Persian digits). Never show raw Latin-digit
   numbers — use the formatters / `toPersianDigits`.
+- **Amount entry goes through `useAmountInput`** (`lib/amountInput.ts`), used by
+  the transaction amount (`AddTransactionSheet`) and onboarding income
+  (`OnboardingWizard`) fields. It groups thousands live in Persian digits and
+  restores the caret. Bind `value={x.display}`, `onChange={x.onChange}`,
+  `ref={x.ref}`; validate and call `toMinor` from `x.latin` (plain Latin), and
+  seed/reset via `x.setLatin(...)`. Pass the currency's `minorUnits`
+  (`CURRENCIES[code].minorUnits`), not a hardcoded decimal count.
 - **Dates: store Gregorian, show Jalali.** Send `occurred_on` as Gregorian ISO to
   the API; display with `toJalali`/`formatJalaliLong`; bucket/group with
   `jalaliMonthKey`. **Never use a native `<input type="date">`** (it renders a
