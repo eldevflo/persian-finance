@@ -24,7 +24,7 @@ const CURRENCY_OPTIONS: { value: CurrencyCode; label: string }[] = [
 
 export default function Settings() {
   const { t } = useTranslation();
-  const { user, setUser } = useAuth();
+  const { user, setUser, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const { soundEnabled, setSound } = useSoundPref();
 
@@ -140,6 +140,20 @@ export default function Settings() {
           {t("settings.categories.title")}
         </h2>
         <ManageCategories />
+      </section>
+
+      {/* ── Account ───────────────────────────────────────────────────── */}
+      <section className="glass flex flex-col gap-3 rounded-3xl p-4">
+        <h2 className="font-semibold text-foreground">
+          {t("settings.account.title")}
+        </h2>
+        <button
+          data-testid="logout-button"
+          onClick={() => logout()}
+          className="w-full py-2.5 rounded-xl text-sm font-semibold border border-negative/40 text-negative bg-negative/5 transition-colors hover:bg-negative/10"
+        >
+          {t("settings.account.logout")}
+        </button>
       </section>
     </div>
   );

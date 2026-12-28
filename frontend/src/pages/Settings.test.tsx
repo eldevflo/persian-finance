@@ -18,6 +18,7 @@ vi.mock("../api/auth", () => ({
 
 // ── Mock useAuth ─────────────────────────────────────────────────────────────
 const mockSetUser = vi.fn();
+const mockLogout = vi.fn();
 
 vi.mock("../auth/useAuth", () => ({
   useAuth: () => ({
@@ -35,7 +36,7 @@ vi.mock("../auth/useAuth", () => ({
     register: vi.fn(),
     requestOtp: vi.fn(),
     verifyOtp: vi.fn(),
-    logout: vi.fn(),
+    logout: mockLogout,
     setUser: mockSetUser,
   }),
 }));
@@ -114,6 +115,16 @@ describe("Settings page", () => {
 
     await waitFor(() => {
       expect(mockSetTheme).toHaveBeenCalledWith("dark");
+    });
+  });
+
+  it("clicking_logout_calls_logout", async () => {
+    render(<Settings />);
+
+    fireEvent.click(screen.getByTestId("logout-button"));
+
+    await waitFor(() => {
+      expect(mockLogout).toHaveBeenCalledTimes(1);
     });
   });
 });
