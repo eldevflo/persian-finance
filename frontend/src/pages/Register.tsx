@@ -5,7 +5,7 @@ import { useAuth } from "../auth/useAuth";
 import { ApiError } from "../api/client";
 import { Field, Input } from "../components/Input";
 import MascotStage from "../components/MascotStage";
-import mascotGoalReached from "../assets/mascot/moneo-goal-reached.png";
+import mascotGoalReached from "../assets/mascot/moneo-goal-reached-cutout.png";
 
 export default function Register() {
   const { t } = useTranslation();
@@ -23,8 +23,12 @@ export default function Register() {
     e.preventDefault();
     setError(null);
 
-    if (!email && !phone) {
+    if (!email.trim() && !phone.trim()) {
       setError(t("auth.register.identifier_required"));
+      return;
+    }
+    if (!password) {
+      setError(t("auth.register.password_required"));
       return;
     }
 

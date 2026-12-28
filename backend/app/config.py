@@ -29,7 +29,13 @@ class Settings(BaseSettings):
     # Allowed CORS origins for the browser frontend.
     # Override via env var as a JSON array: CORS_ORIGINS='["https://app.example.com"]'
     # or as a comma-separated string: CORS_ORIGINS="https://app.example.com,https://www.example.com"
-    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    # 5173 is Vite's default; 5174 is the fallback it uses when 5173 is taken.
+    cors_origins: list[str] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+    ]
 
 
 settings = Settings()

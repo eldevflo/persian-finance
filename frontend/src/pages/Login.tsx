@@ -5,7 +5,7 @@ import { useAuth } from "../auth/useAuth";
 import { ApiError } from "../api/client";
 import { Field, Input } from "../components/Input";
 import MascotStage from "../components/MascotStage";
-import mascotWelcome from "../assets/mascot/moneo-welcome.png";
+import mascotWelcome from "../assets/mascot/moneo-goal-reached-cutout.png";
 
 export default function Login() {
   const { t } = useTranslation();
@@ -20,8 +20,17 @@ export default function Login() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setLoading(true);
 
+    if (!identifier.trim()) {
+      setError(t("auth.login.identifier_required"));
+      return;
+    }
+    if (!password) {
+      setError(t("auth.login.password_required"));
+      return;
+    }
+
+    setLoading(true);
     try {
       await login({ identifier, password });
       navigate("/");

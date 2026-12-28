@@ -5,8 +5,8 @@ import { useAuth } from "../auth/useAuth";
 import { ApiError } from "../api/client";
 import { Field, Input } from "../components/Input";
 import MascotStage from "../components/MascotStage";
-import mascotPlanning from "../assets/mascot/moneo-planning.png";
-import mascotSaving from "../assets/mascot/moneo-saving.png";
+import mascotPlanning from "../assets/mascot/moneo-goal-reached-cutout.png";
+import mascotSaving from "../assets/mascot/moneo-overspent-cutout.png";
 
 type Step = "phone" | "code";
 
@@ -24,6 +24,10 @@ export default function OtpLogin() {
   async function handleRequestOtp(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!phone.trim()) {
+      setError(t("auth.otp.phone_required"));
+      return;
+    }
     setLoading(true);
     try {
       await requestOtp({ phone });
@@ -46,6 +50,10 @@ export default function OtpLogin() {
   async function handleVerifyOtp(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!code.trim()) {
+      setError(t("auth.otp.code_required"));
+      return;
+    }
     setLoading(true);
     try {
       await verifyOtp({ phone, code });

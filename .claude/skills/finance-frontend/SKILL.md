@@ -173,6 +173,36 @@ minor-unit → display) under `data-testid="monthly-income"` (i18n key
 `home.monthly_income`). This number respects the same hide/show toggle used for
 balance amounts.
 
+## PWA install reminder
+
+The app is an installable PWA (configured via `vite-plugin-pwa` in
+`vite.config.ts` — manifest, icons, service worker). The "add to home screen"
+reminder lives in `src/lib/install.ts` (logic + `useInstallPrompt` hook) and
+`src/components/InstallPrompt.tsx` (the dismissible banner, rendered in
+`AppShell`). Gotchas:
+
+- Chromium fires `beforeinstallprompt` (captured for a real Install button);
+  **iOS Safari fires nothing**, so that path shows manual Share → Add to Home
+  Screen steps instead (`isIOSSafari()`).
+- Hidden when already installed (`isStandalone()`) and for `REMIND_AFTER_DAYS`
+  (14) after a dismissal, persisted in `localStorage` under
+  `moneo.installPrompt.dismissedAt`.
+- Pure logic (`shouldRemind`, dismissal storage) is unit-tested in
+  `install.test.ts`; the component test mocks `../lib/install` to drive state.
+
+## Mascot (Moneo)
+
+The Home status card is `src/pages/home/MascotCard.tsx`: `getMascotStatus(income,
+expense)` (exported, unit-tested) returns `{ state, src, ratio, tone }` and the card
+maps `state` → i18n (`home.mascot.<state>.{title,body,alt}`) and `tone` →
+`TONE_COLOR` (positive/caution/danger/neutral) for the bar + mood wash. **Use the
+background-less `*-cutout.png` mascots** (transparent, floated over a soft glow +
+`.mascot-shadow`, bobbing via `.mascot-float`), never the full-scene PNGs (they have a
+baked-in purple background and look boxed when clipped). Cutouts were generated from
+the scene PNGs with `rembg` (bria-rmbg model) + Pillow bbox-crop — regenerate the same
+way if a new mood is added. Float/glow/shadow classes live in `src/index.css` and are
+disabled under the `prefers-reduced-motion` block there.
+
 ## Known deferred items (see plan ledger "Deferred minors")
 
 Sound cues use stub silent data-URIs — add real short audio to `/public` before

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Settings, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import HeaderParticles from "../../components/HeaderParticles";
-import mascotWelcome from "../../assets/mascot/moneo-welcome.png";
+import mascotWelcome from "../../assets/mascot/moneo-welcome-cutout.png";
 import type { SummaryOut } from "../../api/types";
 
 function greeting(): string {
@@ -59,13 +59,17 @@ export default function HomeHeader({
       <div className="relative flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div
-            className="h-11 w-11 rounded-full overflow-hidden bg-white/15 ring-1 ring-white/25 relative flex-shrink-0"
+            className="relative h-14 w-12 flex items-end justify-center flex-shrink-0"
             aria-hidden="true"
           >
+            <span
+              className="mascot-glow"
+              style={{ background: "rgba(255,255,255,0.55)" }}
+            />
             <img
               src={mascotWelcome}
               alt=""
-              className="absolute left-1/2 -translate-x-1/2  w-auto object-cover rounded-full" 
+              className="mascot-float relative z-10 h-14 w-auto max-w-none object-contain"
             />
           </div>
           <div className="flex flex-col leading-tight">

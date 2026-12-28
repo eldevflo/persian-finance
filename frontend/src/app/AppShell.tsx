@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Outlet } from "react-router-dom";
 import BottomNav from "./BottomNav";
 import AddTransactionSheet from "../features/transactions/AddTransactionSheet";
+import InstallPrompt from "../components/InstallPrompt";
 
 export default function AppShell() {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -27,6 +28,9 @@ export default function AppShell() {
 
       {/* Bottom navigation (mobile) */}
       <BottomNav />
+
+      {/* Add-to-home-screen reminder */}
+      <InstallPrompt />
 
       {/* Add-transaction bottom sheet */}
       <AddTransactionSheet

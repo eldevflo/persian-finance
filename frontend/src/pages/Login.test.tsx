@@ -68,6 +68,39 @@ describe("Login page", () => {
     expect(screen.getByRole("img", { name: /.+/ })).toBeInTheDocument();
   });
 
+  it("does_not_call_login_when_fields_empty", async () => {
+    render(<Login />);
+    fireEvent.click(screen.getByTestId("submit-btn"));
+    await waitFor(() => {
+      expect(mockLogin).not.toHaveBeenCalled();
+      expect(screen.getByTestId("error-message")).toBeInTheDocument();
+    });
+  });
+
+  it("does_not_call_login_when_only_identifier_filled", async () => {
+    render(<Login />);
+    fireEvent.change(screen.getByTestId("identifier-input"), {
+      target: { value: "user@test.com" },
+    });
+    fireEvent.click(screen.getByTestId("submit-btn"));
+    await waitFor(() => {
+      expect(mockLogin).not.toHaveBeenCalled();
+      expect(screen.getByTestId("error-message")).toBeInTheDocument();
+    });
+  });
+
+  it("does_not_call_login_when_only_password_filled", async () => {
+    render(<Login />);
+    fireEvent.change(screen.getByTestId("password-input"), {
+      target: { value: "pass123" },
+    });
+    fireEvent.click(screen.getByTestId("submit-btn"));
+    await waitFor(() => {
+      expect(mockLogin).not.toHaveBeenCalled();
+      expect(screen.getByTestId("error-message")).toBeInTheDocument();
+    });
+  });
+
   it("shows_error_on_invalid_credentials", async () => {
     mockLogin.mockRejectedValue(new ApiError(401, "اطلاعات وارد شده اشتباه است", "Unauthorized"));
 

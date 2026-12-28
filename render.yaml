@@ -27,4 +27,4 @@ services:
         generateValue: true
       # Allowed browser origin(s) for the frontend, as a JSON array.
       - key: CORS_ORIGINS
-        value: '["https://persian-finance.vercel.app"]'
+        value: '["https://persian-finance.f-zamanipour.workers.dev"]'
