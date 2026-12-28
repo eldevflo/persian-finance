@@ -1,3 +1,10 @@
 name = "persian-finance"
-pages_build_output_dir = "dist"
 compatibility_date = "2024-09-23"
+
+# Static-assets-only Worker (no server code). `wrangler deploy` uploads the
+# Vite build output and serves it. `single-page-application` handling makes
+# every unknown path fall back to index.html so client-side routes work on a
+# hard refresh (replacing the Pages-style public/_redirects fallback).
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
