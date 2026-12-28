@@ -273,6 +273,13 @@ describe("OnboardingWizard", () => {
     });
   });
 
+  it("groups thousands with Persian digits as income is typed", () => {
+    render(<OnboardingWizard />);
+    const incomeInput = screen.getByTestId("income-input") as HTMLInputElement;
+    fireEvent.change(incomeInput, { target: { value: "5000000" } });
+    expect(incomeInput.value).toBe("۵٬۰۰۰٬۰۰۰");
+  });
+
   it("persian_digit_income_normalises_and_sends_correct_minor_units", async () => {
     render(<OnboardingWizard />);
 

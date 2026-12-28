@@ -5,18 +5,11 @@ import { useAuth } from "../../auth/useAuth";
 import { listCategoryCatalog } from "../../api/categories";
 import { postOnboarding } from "../../api/onboarding";
 import { toMinor, CURRENCIES } from "../../lib/currency";
+import { useAmountInput } from "../../lib/amountInput";
 import type { CategoryOut, CategoryKind, CreateCategoryBody } from "../../api/types";
 import { Input } from "../../components/Input";
 import { Combobox } from "../../components/Combobox";
 import { COLOR_KEYS, IMAGE_KEYS, COLOR_MAP } from "../categories/presets";
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function normalizePersian(s: string): string {
-  return s.replace(/[۰-۹]/g, (ch) =>
-    String(ch.charCodeAt(0) - "۰".charCodeAt(0)),
-  );
-}
 
 // ─── Custom-category form state ───────────────────────────────────────────────
 
@@ -47,7 +40,7 @@ export default function OnboardingWizard() {
   const [step, setStep] = useState<Step>(1);
 
   // ── Step 1: income ──────────────────────────────────────────────────────────
-  const [incomeStr, setIncomeStr] = useState("");
+  const income = useAmountInput(CURRENCIES[user?.currency ?? "IRR"].minorUnits);
   // minor-unit income; null means skipped / blank
   const [incomeMinor, setIncomeMinor] = useState<number | null>(null);
 
@@ -90,7 +83,7 @@ export default function OnboardingWizard() {
   }
 
   function handleNext() {
-    const normalized = normalizePersian(incomeStr.trim());
+    const normalized = income.latin;
     const parsed = parseFloat(normalized);
     if (normalized !== "" && !isNaN(parsed) && parsed > 0 && user?.currency) {
       let minor: number | null = null;
@@ -203,11 +196,12 @@ export default function OnboardingWizard() {
               <input
                 id="income-input"
                 data-testid="income-input"
+                ref={income.ref}
                 type="text"
                 inputMode="decimal"
                 dir="ltr"
-                value={incomeStr}
-                onChange={(e) => setIncomeStr(e.target.value)}
+                value={income.display}
+                onChange={income.onChange}
                 placeholder={t("onboarding.step1.income_placeholder")}
                 className="text-2xl font-bold text-foreground bg-card border border-border rounded-3xl ps-20 pe-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
                 autoComplete="off"

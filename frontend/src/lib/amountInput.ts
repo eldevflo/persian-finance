@@ -111,7 +111,7 @@ export interface AmountInput {
   /** Plain Latin numeric string for validation / `toMinor`. */
   latin: string;
   /** Attach to the input so the caret can be restored after grouping. */
-  ref: RefObject<HTMLInputElement | null>;
+  ref: RefObject<HTMLInputElement>;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
   /** Seed the field from a known Latin value (edit mode / reset; "" clears). */
   setLatin: (value: string) => void;
@@ -123,7 +123,7 @@ export interface AmountInput {
  * edits don't jump to the end.
  */
 export function useAmountInput(minorUnits: number): AmountInput {
-  const ref = useRef<HTMLInputElement | null>(null);
+  const ref = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<GroupedAmount>({ display: "", latin: "" });
   // Desired caret as a digit count; null means "leave it alone".
   const caretDigits = useRef<number | null>(null);
