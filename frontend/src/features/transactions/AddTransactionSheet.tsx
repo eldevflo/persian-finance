@@ -15,7 +15,8 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/useAuth";
 import { useCategories } from "../categories/useCategories";
 import { createTransaction, updateTransaction } from "../../api/transactions";
-import { toMinor, fromMinor } from "../../lib/currency";
+import { toMinor, fromMinor, CURRENCIES } from "../../lib/currency";
+import { useAmountInput } from "../../lib/amountInput";
 import { todayISO } from "../../lib/dates";
 import type { CategoryKind, TransactionOut } from "../../api/types";
 import CategoryPicker from "./CategoryPicker";
@@ -52,8 +53,12 @@ export default function AddTransactionSheet({
 
   const isEditMode = Boolean(transaction);
 
+  // We use user?.currency (a primitive) instead of the user object so that
+  // effects/hooks do not re-trigger on every render due to object identity.
+  const currency = user?.currency;
+
   const [kind, setKind] = useState<CategoryKind>("expense");
-  const [amountStr, setAmountStr] = useState("");
+  const amount = useAmountInput(CURRENCIES[currency ?? "IRR"].minorUnits);
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [dateISO, setDateISO] = useState(todayISO());
   const [note, setNote] = useState("");
@@ -61,22 +66,19 @@ export default function AddTransactionSheet({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // (Re-)initialize form whenever the sheet opens or the edit target changes.
-  // We use user?.currency (a primitive) instead of the user object so that
-  // the effect does not re-trigger on every render due to object identity.
-  const currency = user?.currency;
   useEffect(() => {
     if (!open) return;
 
     if (transaction && currency) {
       setKind(transaction.type);
-      setAmountStr(String(fromMinor(transaction.amount, currency)));
+      amount.setLatin(String(fromMinor(transaction.amount, currency)));
       setCategoryId(transaction.category_id ?? null);
       setDateISO(transaction.occurred_on);
       setNote(transaction.note ?? "");
     } else {
       // Create mode — reset to defaults
       setKind("expense");
-      setAmountStr("");
+      amount.setLatin("");
       setCategoryId(null);
       setDateISO(todayISO());
       setNote("");
@@ -85,17 +87,9 @@ export default function AddTransactionSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, transaction?.id, currency]);
 
-  // Normalize Persian digits to Latin
-  function normalizePersian(s: string): string {
-    return s.replace(/[۰-۹]/g, (ch) =>
-      String(ch.charCodeAt(0) - "۰".charCodeAt(0)),
-    );
-  }
-
-  const normalizedAmount = normalizePersian(amountStr.trim());
-  const parsedAmount = parseFloat(normalizedAmount);
+  const parsedAmount = parseFloat(amount.latin);
   const isValidAmount =
-    normalizedAmount !== "" && !isNaN(parsedAmount) && parsedAmount > 0;
+    amount.latin !== "" && !isNaN(parsedAmount) && parsedAmount > 0;
 
   function handleKindChange(newKind: CategoryKind) {
     setKind(newKind);
@@ -110,7 +104,7 @@ export default function AddTransactionSheet({
     setErrorMsg(null);
     setSaving(true);
     try {
-      const minorAmount = toMinor(normalizedAmount, user.currency);
+      const minorAmount = toMinor(amount.latin, user.currency);
       const body = {
         type: kind,
         amount: minorAmount,
@@ -139,7 +133,7 @@ export default function AddTransactionSheet({
 
   function handleClose() {
     // Reset form state on close
-    setAmountStr("");
+    amount.setLatin("");
     setKind("expense");
     setCategoryId(null);
     setDateISO(todayISO());
@@ -301,17 +295,20 @@ export default function AddTransactionSheet({
                   <input
                     id="amount-input"
                     data-testid="amount-input"
+                    ref={amount.ref}
                     type="text"
                     inputMode="decimal"
                     dir="ltr"
-                    value={amountStr}
-                    onChange={(e) => setAmountStr(e.target.value)}
+                    value={amount.display}
+                    onChange={amount.onChange}
                     placeholder="0"
                     className="text-3xl font-bold text-foreground bg-card border border-border rounded-3xl px-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
                     autoComplete="off"
                   />
                   {user?.currency && (
-                    <p className="text-xs text-muted text-center">{user.currency}</p>
+                    <p className="text-xs text-muted text-center">
+                      {CURRENCIES[user.currency].label}
+                    </p>
                   )}
                 </div>
 

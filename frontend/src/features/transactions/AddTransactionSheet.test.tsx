@@ -119,6 +119,22 @@ describe("AddTransactionSheet", () => {
     expect(onCreated).toHaveBeenCalled();
   });
 
+  it("groups thousands with Persian digits as the amount is typed", async () => {
+    render(<AddTransactionSheet open={true} onClose={vi.fn()} onCreated={vi.fn()} />);
+    await waitFor(() => expect(screen.getByTestId("amount-input")).toBeInTheDocument());
+    const amountInput = screen.getByTestId("amount-input") as HTMLInputElement;
+    fireEvent.change(amountInput, { target: { value: "1000000" } });
+    expect(amountInput.value).toBe("۱٬۰۰۰٬۰۰۰");
+  });
+
+  it("shows the Farsi currency label under the amount, not the Latin code", async () => {
+    render(<AddTransactionSheet open={true} onClose={vi.fn()} onCreated={vi.fn()} />);
+    await waitFor(() => expect(screen.getByTestId("amount-input")).toBeInTheDocument());
+    // Mock user currency is USD → Farsi label "دلار"
+    expect(screen.getByText("دلار")).toBeInTheDocument();
+    expect(screen.queryByText("USD")).not.toBeInTheDocument();
+  });
+
   it("picks occurred_on via the Jalali date picker", async () => {
     render(<AddTransactionSheet open={true} onClose={vi.fn()} onCreated={vi.fn()} />);
 
@@ -228,9 +244,10 @@ describe("AddTransactionSheet", () => {
       expect(screen.getByTestId("amount-input")).toBeInTheDocument();
     });
 
-    // Amount input should be pre-filled with the major-unit value (12.5 for 1250 USD minor)
+    // Amount input should be pre-filled with the grouped Persian display
+    // (12.5 major for 1250 USD minor → "۱۲٫۵")
     const amountInput = screen.getByTestId("amount-input") as HTMLInputElement;
-    expect(amountInput.value).toBe("12.5");
+    expect(amountInput.value).toBe("۱۲٫۵");
 
     // Note input should be pre-filled
     const noteInput = screen.getByTestId("note-input") as HTMLInputElement;
