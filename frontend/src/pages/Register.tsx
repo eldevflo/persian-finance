@@ -40,7 +40,7 @@ export default function Register() {
         ...(phone ? { phone } : {}),
         ...(displayName ? { display_name: displayName } : {}),
       });
-      navigate("/");
+      navigate("/onboarding");
     } catch (err) {
       if (err instanceof ApiError) {
         setError(

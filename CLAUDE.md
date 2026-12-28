@@ -13,3 +13,7 @@ A publishable Persian (RTL, Jalali-calendar) personal finance web app.
   gotchas, and how to run/test it — so future agents working on that part
   start with the right context. Keep these skills updated as the code
   changes.
+- avoid long components. if a component is more than 100 lines break it into smaller components
+- consider performance in each task 
+- prioritize clean code
+- choose simple solutions rather than too much complicated solutions

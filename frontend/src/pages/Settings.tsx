@@ -15,12 +15,9 @@ const THEME_OPTIONS: { value: Theme; label: string }[] = [
   { value: "system", label: "سیستم" },
 ];
 
-const CURRENCY_OPTIONS: { value: CurrencyCode; label: string }[] = [
-  { value: "IRR", label: `ریال (IRR)` },
-  { value: "TOMAN", label: `تومان (TOMAN)` },
-  { value: "CAD", label: `دلار کانادا (CAD)` },
-  { value: "USD", label: `دلار (USD)` },
-];
+const CURRENCY_OPTIONS: { value: CurrencyCode; label: string }[] = (
+  ["IRR", "TOMAN", "CAD", "USD"] as CurrencyCode[]
+).map((value) => ({ value, label: CURRENCIES[value].label }));
 
 export default function Settings() {
   const { t } = useTranslation();
