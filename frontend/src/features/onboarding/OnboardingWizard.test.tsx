@@ -99,6 +99,13 @@ describe("OnboardingWizard", () => {
     expect(screen.getByTestId("step-1")).toBeInTheDocument();
   });
 
+  it("step1_shows_currency_label_for_income", () => {
+    render(<OnboardingWizard />);
+    // The income step must show which currency the amount is in.
+    // User currency defaults to IRR → "ریال".
+    expect(screen.getByTestId("income-currency")).toHaveTextContent("ریال");
+  });
+
   it("skip_income_advances_to_step2", async () => {
     render(<OnboardingWizard />);
 

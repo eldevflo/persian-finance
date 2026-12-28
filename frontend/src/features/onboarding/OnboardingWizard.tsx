@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { listCategoryCatalog } from "../../api/categories";
 import { postOnboarding } from "../../api/onboarding";
-import { toMinor } from "../../lib/currency";
+import { toMinor, CURRENCIES } from "../../lib/currency";
 import type { CategoryOut, CategoryKind, CreateCategoryBody } from "../../api/types";
 import { Input } from "../../components/Input";
 import { Combobox } from "../../components/Combobox";
@@ -199,18 +199,26 @@ export default function OnboardingWizard() {
             <label htmlFor="income-input" className="text-sm text-muted">
               {t("onboarding.step1.income_label")}
             </label>
-            <input
-              id="income-input"
-              data-testid="income-input"
-              type="text"
-              inputMode="decimal"
-              dir="ltr"
-              value={incomeStr}
-              onChange={(e) => setIncomeStr(e.target.value)}
-              placeholder={t("onboarding.step1.income_placeholder")}
-              className="text-2xl font-bold text-foreground bg-card border border-border rounded-3xl px-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
-              autoComplete="off"
-            />
+            <div className="relative">
+              <input
+                id="income-input"
+                data-testid="income-input"
+                type="text"
+                inputMode="decimal"
+                dir="ltr"
+                value={incomeStr}
+                onChange={(e) => setIncomeStr(e.target.value)}
+                placeholder={t("onboarding.step1.income_placeholder")}
+                className="text-2xl font-bold text-foreground bg-card border border-border rounded-3xl ps-20 pe-4 py-3 outline-none focus:ring-2 focus:ring-accent placeholder:text-muted/40 text-center w-full"
+                autoComplete="off"
+              />
+              <span
+                data-testid="income-currency"
+                className="pointer-events-none absolute inset-y-0 start-4 flex items-center text-sm font-medium text-muted"
+              >
+                {CURRENCIES[user?.currency ?? "IRR"].label}
+              </span>
+            </div>
           </div>
 
           {/* Actions */}
