@@ -35,7 +35,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-6 max-w-lg mx-auto" dir="rtl">
+    <div className="flex flex-col gap-6 px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-6 max-w-lg mx-auto" dir="rtl">
       <h1 className="text-2xl font-bold text-foreground">
         {t("settings.title")}
       </h1>

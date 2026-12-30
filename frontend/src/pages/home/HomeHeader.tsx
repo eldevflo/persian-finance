@@ -43,7 +43,7 @@ export default function HomeHeader({
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 260, damping: 28 }}
-      className={`${isNightTime ? "aurora-night" : "aurora"} glow relative overflow-hidden rounded-b-3xl px-5 pt-12 pb-7 text-white`}
+      className={`${isNightTime ? "aurora-night" : "aurora"} glow relative overflow-hidden rounded-b-3xl px-5 pt-[calc(env(safe-area-inset-top)+3rem)] pb-7 text-white`}
     >
       <HeaderParticles />
       <div

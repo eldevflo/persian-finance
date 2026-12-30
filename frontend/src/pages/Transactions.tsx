@@ -109,7 +109,7 @@ export default function Transactions() {
       lang="fa"
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-5 pt-6 pb-4">
+      <div className="flex items-center justify-between px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-4">
         <h1 className="text-2xl font-bold text-foreground">
           {t("transactions.title")}
         </h1>

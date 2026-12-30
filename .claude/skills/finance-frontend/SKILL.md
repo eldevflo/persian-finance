@@ -136,6 +136,14 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   `fork_and_knife`, `house_key`). Resolve icons via `lib/categoryIcons`
   (`categoryEmoji`) — don't hardcode a second map; add new keys there so both the
   seed and user-created categories render.
+- **Safe-area insets (notch / dynamic island).** `index.html` sets
+  `viewport-fit=cover`, so top-level page content must reserve the top inset or it
+  slides under the iPhone notch. `<main>` in `AppShell` has no top padding (pages
+  own their top), so each page's first row bakes it in:
+  `pt-[calc(env(safe-area-inset-top)+<base>)]` — HomeHeader's edge-to-edge aurora
+  bar fills the inset this way, and Transactions/Insights/Settings do the same on
+  their title rows. When adding a new top-level page or a full-bleed top bar,
+  include the inset.
 - **Motion & sound** honor user settings: use `motion/presets` (collapse to
   reduced variants under `prefers-reduced-motion`) and `useSound().play(...)`
   (silent unless the user enabled sound).
