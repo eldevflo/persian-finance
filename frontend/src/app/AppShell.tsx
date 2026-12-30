@@ -3,17 +3,29 @@ import { Outlet } from "react-router-dom";
 import BottomNav from "./BottomNav";
 import AddTransactionSheet from "../features/transactions/AddTransactionSheet";
 import InstallPrompt from "../components/InstallPrompt";
+import type { DueRecurringOut } from "../api/types";
 
 export default function AppShell() {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [confirmDue, setConfirmDue] = useState<DueRecurringOut | null>(null);
 
   // Any screen can open the add sheet by dispatching this event.
   useEffect(() => {
     function onOpenAdd() {
+      setConfirmDue(null);
+      setSheetOpen(true);
+    }
+    // Confirming a due recurring item opens the same sheet, pre-filled.
+    function onConfirmRecurring(e: Event) {
+      setConfirmDue((e as CustomEvent<DueRecurringOut>).detail);
       setSheetOpen(true);
     }
     window.addEventListener("open-add-transaction", onOpenAdd);
-    return () => window.removeEventListener("open-add-transaction", onOpenAdd);
+    window.addEventListener("open-confirm-recurring", onConfirmRecurring);
+    return () => {
+      window.removeEventListener("open-add-transaction", onOpenAdd);
+      window.removeEventListener("open-confirm-recurring", onConfirmRecurring);
+    };
   }, []);
 
   return (
@@ -32,10 +44,14 @@ export default function AppShell() {
       {/* Add-to-home-screen reminder */}
       <InstallPrompt />
 
-      {/* Add-transaction bottom sheet */}
+      {/* Add-transaction bottom sheet (also used to confirm due recurring items) */}
       <AddTransactionSheet
         open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
+        recurring={confirmDue}
+        onClose={() => {
+          setSheetOpen(false);
+          setConfirmDue(null);
+        }}
         onCreated={() => {
           window.dispatchEvent(new Event("transaction-created"));
         }}

@@ -9,6 +9,7 @@ from app.categories import router as categories_router
 from app.config import settings
 from app.db import SessionLocal
 from app.db_migrate import run_migrations
+from app.recurring_expenses import router as recurring_expenses_router
 from app.seed import seed_default_categories
 from app.summary import router as summary_router
 from app.transactions import router as transactions_router
@@ -42,6 +43,7 @@ app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(categories_router)
 app.include_router(transactions_router)
+app.include_router(recurring_expenses_router)
 app.include_router(summary_router)
 
 

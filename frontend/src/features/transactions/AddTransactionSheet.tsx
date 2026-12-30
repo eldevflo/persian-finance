@@ -15,10 +15,11 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../auth/useAuth";
 import { useCategories } from "../categories/useCategories";
 import { createTransaction, updateTransaction } from "../../api/transactions";
+import { confirmRecurring } from "../../api/recurringExpenses";
 import { toMinor, fromMinor, CURRENCIES } from "../../lib/currency";
 import { useAmountInput } from "../../lib/amountInput";
 import { todayISO } from "../../lib/dates";
-import type { CategoryKind, TransactionOut } from "../../api/types";
+import type { CategoryKind, TransactionOut, DueRecurringOut } from "../../api/types";
 import CategoryPicker from "./CategoryPicker";
 import DatePicker from "../../components/DatePicker";
 import { getMotionPreset, prefersReducedMotion } from "../../motion/presets";
@@ -32,8 +33,14 @@ interface AddTransactionSheetProps {
   /** When provided, the sheet opens in edit mode and pre-fills the form. */
   transaction?: TransactionOut | null;
   /**
-   * Called after a successful create OR update. The saved transaction is passed.
-   * (Reusing onCreated for both modes keeps the caller simple.)
+   * When provided, the sheet confirms a due recurring cycle: it pre-fills from
+   * the template (amount editable) and saves via the confirm endpoint, which
+   * also advances the template's next-due pointer.
+   */
+  recurring?: DueRecurringOut | null;
+  /**
+   * Called after a successful create, update OR confirm. The saved transaction
+   * is passed. (Reusing onCreated for all modes keeps the caller simple.)
    */
   onCreated?: (txn: TransactionOut) => void;
 }
@@ -42,6 +49,7 @@ export default function AddTransactionSheet({
   open,
   onClose,
   transaction,
+  recurring,
   onCreated,
 }: AddTransactionSheetProps) {
   const { t } = useTranslation();
@@ -52,6 +60,7 @@ export default function AddTransactionSheet({
   const sheetPreset = getMotionPreset("sheetPresent", reduced);
 
   const isEditMode = Boolean(transaction);
+  const isConfirmMode = Boolean(recurring);
 
   // We use user?.currency (a primitive) instead of the user object so that
   // effects/hooks do not re-trigger on every render due to object identity.
@@ -69,7 +78,14 @@ export default function AddTransactionSheet({
   useEffect(() => {
     if (!open) return;
 
-    if (transaction && currency) {
+    if (recurring && currency) {
+      // Confirm mode — pre-fill from the due template (amount stays editable).
+      setKind(recurring.type);
+      amount.setLatin(String(fromMinor(recurring.amount, currency)));
+      setCategoryId(recurring.category_id ?? null);
+      setDateISO(recurring.due_on);
+      setNote(recurring.name);
+    } else if (transaction && currency) {
       setKind(transaction.type);
       amount.setLatin(String(fromMinor(transaction.amount, currency)));
       setCategoryId(transaction.category_id ?? null);
@@ -85,7 +101,7 @@ export default function AddTransactionSheet({
     }
     setErrorMsg(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, transaction?.id, currency]);
+  }, [open, transaction?.id, recurring?.id, currency]);
 
   const parsedAmount = parseFloat(amount.latin);
   const isValidAmount =
@@ -114,7 +130,14 @@ export default function AddTransactionSheet({
       };
 
       let txn: TransactionOut;
-      if (isEditMode && transaction) {
+      if (isConfirmMode && recurring) {
+        txn = await confirmRecurring(recurring.id, {
+          amount: minorAmount,
+          category_id: categoryId ?? null,
+          occurred_on: dateISO,
+          ...(note.trim() ? { note: note.trim() } : {}),
+        });
+      } else if (isEditMode && transaction) {
         txn = await updateTransaction(transaction.id, body);
       } else {
         txn = await createTransaction(body);
@@ -142,15 +165,21 @@ export default function AddTransactionSheet({
     onClose();
   }
 
-  const title = isEditMode
-    ? t("addTransaction.edit_title")
-    : t("addTransaction.title");
-  const saveLabel = isEditMode
-    ? t("addTransaction.save_edit")
-    : t("addTransaction.save");
-  const savingLabel = isEditMode
-    ? t("addTransaction.saving_edit")
-    : t("addTransaction.saving");
+  const title = isConfirmMode
+    ? t("addTransaction.confirm_title")
+    : isEditMode
+      ? t("addTransaction.edit_title")
+      : t("addTransaction.title");
+  const saveLabel = isConfirmMode
+    ? t("addTransaction.confirm_save")
+    : isEditMode
+      ? t("addTransaction.save_edit")
+      : t("addTransaction.save");
+  const savingLabel = isConfirmMode
+    ? t("addTransaction.confirm_saving")
+    : isEditMode
+      ? t("addTransaction.saving_edit")
+      : t("addTransaction.saving");
 
   return createPortal(
     <AnimatePresence>
