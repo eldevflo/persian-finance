@@ -34,6 +34,8 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   `auth.ts`/`categories.ts`/`transactions.ts`/`summary.ts` typed endpoint fns.
   `categories.ts` also exports `listCategoryCatalog` (calls `GET /categories/catalog`).
   `onboarding.ts` exports `postOnboarding` and `syncIncome`.
+  `recurringExpenses.ts` — `list`/`listDue`/`create`/`update`/`delete`/`confirm`/
+  `skip` for recurring templates (see Recurring expenses below).
   `auth/tokenStore.ts` holds access+refresh in localStorage.
 - `auth/` — `AuthProvider.tsx` + `useAuth.ts`: `{user, loading, isAuthenticated,
   login, register, requestOtp, verifyOtp, logout, setUser, refreshUser}`. Stores
@@ -90,7 +92,9 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   and `ManageCategories`), `summary/` (`useSummary.ts`, `SummaryCards.tsx`,
   `SpendingDonut.tsx`, `TrendBars.tsx` + `bucketByJalaliMonth.ts`),
   `insights/` (`RangePicker.tsx`, `computeCategoryShares.ts`, `CategoryBreakdown.tsx`),
-  `onboarding/` (`OnboardingWizard.tsx` — see Onboarding & income below).
+  `onboarding/` (`OnboardingWizard.tsx` — see Onboarding & income below),
+  `recurring/` (`useRecurring.ts`, `RecurringManagerSheet.tsx`, `RecurringForm.tsx`
+  — see Recurring expenses below).
 - `motion/` — `presets.ts` (Framer Motion springs + reduced-motion variants),
   `MotionConfig.tsx`. `sound/` — `SoundProvider.tsx`, `useSound.ts` (`play(name)`
   reads the pref at play time, silent when off), `useSoundPref.ts` (localStorage
@@ -213,6 +217,28 @@ baked-in purple background and look boxed when clipped). Cutouts were generated 
 the scene PNGs with `rembg` (bria-rmbg model) + Pillow bbox-crop — regenerate the same
 way if a new mood is added. Float/glow/shadow classes live in `src/index.css` and are
 disabled under the `prefers-reduced-motion` block there.
+
+## Recurring expenses
+
+In-app recurring templates (mortgage, rent, salary) that nudge the user when a
+cycle is due — no push notifications (deferred), no background scheduler.
+
+- `useRecurring()` loads `templates` + `due` and auto-reloads on the
+  `transaction-created` and `recurring-changed` window events. `Home` owns it and
+  passes `due` to `pages/home/DueRecurring.tsx` (+ `DueRecurringItem.tsx`), and
+  `templates` to `RecurringManagerSheet`.
+- **Due section** sits on Home between `QuickActions` and the charts; renders
+  nothing when empty. Confirm dispatches `open-confirm-recurring` (a
+  `CustomEvent` whose `detail` is the `DueRecurringOut`); **`AppShell` listens**
+  and opens the shared `AddTransactionSheet` with a `recurring` prop. That sheet
+  pre-fills from the template (amount editable) and saves via `confirmRecurring`
+  instead of `createTransaction`, then fires `transaction-created`. Skip calls
+  `skipRecurring` directly.
+- **Manage** via a third `QuickActions` button → `RecurringManagerSheet` (list +
+  add/edit/delete) using `RecurringForm` (name, type toggle, amount via
+  `useAmountInput`/`toMinor`, `CategoryPicker`, day-of-month). Monthly only.
+- Strings under `recurring.*` (and `addTransaction.confirm_*`) in `fa.json`.
+- Tests: `useRecurring.test.tsx`, `DueRecurring.test.tsx`.
 
 ## Known deferred items (see plan ledger "Deferred minors")
 

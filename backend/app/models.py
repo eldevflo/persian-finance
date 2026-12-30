@@ -49,6 +49,9 @@ class User(Base):
 
     categories: Mapped[list["Category"]] = relationship("Category", back_populates="user")
     transactions: Mapped[list["Transaction"]] = relationship("Transaction", back_populates="user")
+    recurring_expenses: Mapped[list["RecurringExpense"]] = relationship(
+        "RecurringExpense", back_populates="user"
+    )
 
 
 class Category(Base):
@@ -81,6 +84,9 @@ class Transaction(Base):
     )
     occurred_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     note: Mapped[str | None] = mapped_column(String, nullable=True)
+    recurring_expense_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("recurring_expenses.id", ondelete="SET NULL"), nullable=True
+    )
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime,
         nullable=False,
@@ -90,6 +96,46 @@ class Transaction(Base):
 
     user: Mapped["User"] = relationship("User", back_populates="transactions")
     category: Mapped["Category | None"] = relationship("Category", back_populates="transactions")
+
+
+class RecurringExpense(Base):
+    """A saved template the app uses to nudge the user when a cycle is due.
+
+    Nothing is posted automatically: ``next_due_on`` points at the next cycle,
+    and the template is "due" when ``next_due_on <= today``. Confirming creates
+    a Transaction and advances the pointer; skipping advances it without one.
+    """
+
+    __tablename__ = "recurring_expenses"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    type: Mapped[str] = mapped_column(String(10), nullable=False)  # "income" | "expense"
+    amount: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    category_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("categories.id", ondelete="SET NULL"), nullable=True
+    )
+    # Only "monthly" is supported today; the column keeps the door open for more.
+    frequency: Mapped[str] = mapped_column(
+        String(10), nullable=False, default="monthly", server_default="monthly"
+    )
+    day_of_month: Mapped[int] = mapped_column(Integer, nullable=False)
+    next_due_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    active: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default="1"
+    )
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime,
+        nullable=False,
+        default=lambda: datetime.datetime.now(datetime.UTC),
+        server_default=func.now(),
+    )
+
+    user: Mapped["User"] = relationship("User", back_populates="recurring_expenses")
+    category: Mapped["Category | None"] = relationship("Category")
 
 
 class OtpCode(Base):

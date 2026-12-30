@@ -9,9 +9,12 @@ import { useAuth } from "../auth/useAuth";
 import { formatMoney } from "../lib/currency";
 import { jalaliMonthKey, formatJalaliMonth } from "../lib/dates";
 import type { TransactionOut } from "../api/types";
+import { useRecurring } from "../features/recurring/useRecurring";
+import RecurringManagerSheet from "../features/recurring/RecurringManagerSheet";
 import HomeHeader from "./home/HomeHeader";
 import MascotCard from "./home/MascotCard";
 import QuickActions from "./home/QuickActions";
+import DueRecurring from "./home/DueRecurring";
 import RecentTransactions from "./home/RecentTransactions";
 
 function currentJalaliMonthRange(): { from: string; to: string } {
@@ -72,6 +75,9 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const { templates, due, reload: reloadRecurring } = useRecurring();
+  const [managerOpen, setManagerOpen] = useState(false);
+
   const openAdd = () => window.dispatchEvent(new Event("open-add-transaction"));
 
   return (
@@ -90,7 +96,9 @@ export default function Home() {
       <div className="px-4 flex flex-col gap-5">
         {summary && <MascotCard income={summary.income} expense={summary.expense} />}
 
-        <QuickActions onAdd={openAdd} />
+        <QuickActions onAdd={openAdd} onManageRecurring={() => setManagerOpen(true)} />
+
+        <DueRecurring due={due} money={money} onChanged={reloadRecurring} />
 
         {summaryLoading && (
           <div className="flex justify-center py-6">
@@ -107,6 +115,14 @@ export default function Home() {
 
         <RecentTransactions transactions={recentTxns} loading={recentLoading} money={money} />
       </div>
+
+      <RecurringManagerSheet
+        open={managerOpen}
+        onClose={() => setManagerOpen(false)}
+        templates={templates}
+        money={money}
+        onChanged={reloadRecurring}
+      />
     </div>
   );
 }

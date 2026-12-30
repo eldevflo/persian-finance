@@ -19,7 +19,7 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   ```
 - Run the dev server: `cd backend && .venv/bin/uvicorn app.main:app --reload`.
 - Migrations: `cd backend && .venv/bin/alembic upgrade head`. Add a new revision
-  after model changes (current head: `0003`). Tests build the schema from
+  after model changes (current head: `0004`). Tests build the schema from
   `Base.metadata` (not alembic), so also keep migrations in sync by hand.
 - The app auto-runs `alembic upgrade head` on startup (lifespan → `db_migrate.run_migrations`,
   using `settings.database_url`), so a running server self-updates its schema. Gated by
@@ -32,8 +32,8 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
 - `config.py` — `Settings` (pydantic-settings): `database_url`, `jwt_secret`,
   `jwt_access_ttl_min`, `jwt_refresh_ttl_days`, `otp_ttl_min`. `settings` singleton.
 - `db.py` — `Base`, `engine`, `SessionLocal`, `get_db` dependency.
-- `models.py` — `User`, `Category`, `Transaction`, `OtpCode`. **`main.py` must
-  import `models`** so `Base.metadata` is populated before `create_all`.
+- `models.py` — `User`, `Category`, `Transaction`, `RecurringExpense`, `OtpCode`.
+  **`main.py` must import `models`** so `Base.metadata` is populated before `create_all`.
 - `security.py` — `hash_password`/`verify_password` (bcrypt), `create_access_token`/
   `create_refresh_token`/`decode_token` (jose, HS256, `type` claim access|refresh).
 - `otp.py` — `SmsSender` protocol, `ConsoleSmsSender`, `get_sms_sender` dependency
@@ -48,6 +48,10 @@ Spec: `docs/superpowers/specs/2026-12-25-persian-finance-app-design.md`.
   exactly `دسته‌بندی‌نشده`.
 - `users.py` — `GET`/`PATCH /me`, `POST /onboarding`, and `POST /me/income/sync` (see Onboarding & income below).
 - `transactions.py` — `/transactions` CRUD with filters + pagination.
+- `recurring_expenses.py` — `/recurring-expenses` CRUD + `GET /due`,
+  `POST /{id}/confirm`, `POST /{id}/skip`. See Recurring expenses below.
+- `recurrence.py` — pure monthly date math (`next_occurrence`, `advance_month`)
+  with day-of-month clamping (e.g. the 31st → Feb 28). No external deps.
 - `summary.py` — `GET /summary?from=&to=`.
 - `schemas.py` — all Pydantic models. Output models use
   `model_config = {"from_attributes": True}`.
@@ -115,6 +119,26 @@ nothing and returns 200. Only updates `income_month_key` after the row is insert
 **The backend stays fully Gregorian.** The client is responsible for computing
 `month_key` (e.g. `"1403-9"`) and `occurred_on` (the Gregorian ISO date of the
 first day of that Jalali month) before calling this endpoint.
+
+## Recurring expenses (`migration 0004_recurring_expenses`)
+
+Templates that nudge the user **in-app** when a cycle is due. **No scheduler** —
+"due" is computed on demand from a stored `next_due_on` date pointer.
+
+- `RecurringExpense`: `name`, `type` (income|expense), `amount` (minor units),
+  `category_id`, `frequency` (only `"monthly"` today; column kept for future),
+  `day_of_month` (1–31), `next_due_on`, `active`. `Transaction` gains a nullable
+  `recurring_expense_id` (SET NULL) marking the template a logged item came from.
+- Flow: `GET /recurring-expenses/due` returns active templates with
+  `next_due_on <= today` (as `DueRecurringOut`, `due_on` mirrors `next_due_on`).
+  `POST /{id}/confirm` creates a `Transaction` from the template (body fields
+  override; `occurred_on` defaults to `next_due_on`, `note` to `name`) **and**
+  advances `next_due_on` via `advance_month`, in one commit. `POST /{id}/skip`
+  advances without creating. Both advance one cycle, so missed months are caught
+  up one nudge at a time (oldest first).
+- `recurrence.py` is pure + unit-tested (`tests/test_recurrence.py`); clamps
+  `day_of_month` to each month's length. Router tests in
+  `tests/test_recurring_expenses.py`.
 
 ## Testing conventions
 

@@ -110,6 +110,7 @@ export interface TransactionOut {
   category_id: number | null;
   occurred_on: string; // ISO date string YYYY-MM-DD
   note: string | null;
+  recurring_expense_id?: number | null;
   created_at: string; // ISO datetime string
 }
 
@@ -141,6 +142,54 @@ export interface ListTransactionsQuery {
 export interface ListTransactionsResponse {
   items: TransactionOut[];
   total: number;
+}
+
+// ─── Recurring expenses ──────────────────────────────────────────────────────
+
+export interface RecurringExpenseOut {
+  id: number;
+  user_id: number;
+  name: string;
+  type: CategoryKind;
+  amount: number; // minor units
+  category_id: number | null;
+  frequency: string; // "monthly" for now
+  day_of_month: number; // 1–31
+  next_due_on: string; // ISO date YYYY-MM-DD
+  active: boolean;
+  created_at: string;
+}
+
+/** A template whose cycle is due; `due_on` mirrors `next_due_on`. */
+export interface DueRecurringOut extends RecurringExpenseOut {
+  due_on: string;
+}
+
+export interface CreateRecurringBody {
+  name: string;
+  type?: CategoryKind;
+  amount: number;
+  category_id?: number | null;
+  day_of_month: number;
+  next_due_on?: string;
+}
+
+export interface UpdateRecurringBody {
+  name?: string;
+  type?: CategoryKind;
+  amount?: number;
+  category_id?: number | null;
+  day_of_month?: number;
+  next_due_on?: string;
+  active?: boolean;
+}
+
+/** Overrides applied when confirming a due cycle; all default to the template. */
+export interface ConfirmRecurringBody {
+  amount?: number;
+  category_id?: number | null;
+  occurred_on?: string;
+  note?: string;
 }
 
 // ─── Summary ───────────────────────────────────────────────────────────────

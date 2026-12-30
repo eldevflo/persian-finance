@@ -135,6 +135,7 @@ class TransactionOut(BaseModel):
     category_id: int | None
     occurred_on: datetime.date
     note: str | None
+    recurring_expense_id: int | None = None
     created_at: datetime.datetime
 
     model_config = {"from_attributes": True}
@@ -143,6 +144,62 @@ class TransactionOut(BaseModel):
 class TransactionListOut(BaseModel):
     items: list[TransactionOut]
     total: int
+
+
+# ---------------------------------------------------------------------------
+# Recurring-expense schemas
+# ---------------------------------------------------------------------------
+
+
+class RecurringExpenseIn(BaseModel):
+    name: str
+    type: Literal["income", "expense"] = "expense"
+    amount: int = Field(..., gt=0, description="Positive integer in the currency's minor unit")
+    category_id: int | None = None
+    day_of_month: int = Field(..., ge=1, le=31)
+    # When omitted, the backend seeds the next occurrence on/after today.
+    next_due_on: datetime.date | None = None
+
+
+class RecurringExpenseUpdate(BaseModel):
+    name: str | None = None
+    type: Literal["income", "expense"] | None = None
+    amount: int | None = Field(default=None, gt=0)
+    category_id: int | None = None
+    day_of_month: int | None = Field(default=None, ge=1, le=31)
+    next_due_on: datetime.date | None = None
+    active: bool | None = None
+
+
+class RecurringExpenseOut(BaseModel):
+    id: int
+    user_id: int
+    name: str
+    type: str
+    amount: int
+    category_id: int | None
+    frequency: str
+    day_of_month: int
+    next_due_on: datetime.date
+    active: bool
+    created_at: datetime.datetime
+
+    model_config = {"from_attributes": True}
+
+
+class DueRecurringOut(RecurringExpenseOut):
+    """A due template; ``due_on`` mirrors ``next_due_on`` for clarity on the client."""
+
+    due_on: datetime.date
+
+
+class ConfirmRecurringIn(BaseModel):
+    """Overrides applied when confirming a due cycle; all default to the template."""
+
+    amount: int | None = Field(default=None, gt=0)
+    category_id: int | None = None
+    occurred_on: datetime.date | None = None
+    note: str | None = None
 
 
 # ---------------------------------------------------------------------------
